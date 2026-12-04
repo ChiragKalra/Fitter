@@ -63,7 +63,7 @@ replay_pid*.log
 /web/functions/node_modules/
 
 # Local data backups (full app data, may hold tokens and health data)
-/backup_*/
+/backup_*
 
 # Firebase deploy cache and emulator logs
 /.firebase/
