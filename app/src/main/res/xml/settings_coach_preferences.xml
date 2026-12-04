@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/coach_settings_category_general">
+
+        <SwitchPreferenceCompat
+            android:defaultValue="true"
+            app:icon="@drawable/ic_workout"
+            app:key="COACH_ENABLED"
+            app:summaryOff="@string/coach_settings_enabled_summary_off"
+            app:summaryOn="@string/coach_settings_enabled_summary_on"
+            app:title="@string/coach_settings_enabled_title" />
+    </PreferenceCategory>
+
+    <!--
+        Non-persistent rows: MainFragment shows a numeric dialog and writes through
+        CoachRepository off the main thread. EditTextPreference would persist through
+        SettingsDataStore.putString, which throws on anything that isn't a bare Long.
+    -->
+    <PreferenceCategory app:title="@string/coach_settings_category_targets">
+
+        <Preference
+            android:persistent="false"
+            app:key="COACH_TARGET_STRENGTH_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_bucket_strength" />
+
+        <Preference
+            android:persistent="false"
+            app:key="COACH_TARGET_ZONE3_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_bucket_zone3" />
+
+        <Preference
+            android:persistent="false"
+            app:key="COACH_TARGET_ZONE2_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_bucket_zone2" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/coach_settings_category_zones">
+
+        <Preference
+            android:persistent="false"
+            app:key="COACH_MAX_HR_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_settings_max_hr_title" />
+
+        <Preference
+            android:persistent="false"
+            app:key="COACH_HR_ACCESS_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_settings_hr_access_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/coach_settings_category_reminders">
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_settings_reminders"
+            android:key="COACH_REMINDER_ENABLED"
+            android:title="@string/coach_settings_nudge_title"
+            app:defaultMinutesValue="1140"
+            app:minutesPreferenceKey="COACH_NUDGE_MINUTES"
+            app:switchDefaultChecked="true"
+            app:timePickerTitle="@string/coach_settings_nudge_pick_time" />
+
+        <!-- Opt-in, never required: without it the reminder uses the last stored week. -->
+        <Preference
+            android:persistent="false"
+            app:icon="@drawable/ic_settings_reminders"
+            app:key="COACH_BACKGROUND_ROW"
+            app:summary="@string/coach_settings_loading"
+            app:title="@string/coach_settings_background_title" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

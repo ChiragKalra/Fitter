@@ -20,24 +20,31 @@ import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.NavigationUI
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.databinding.ActivityMainBinding
 import com.bruhascended.fitapp.health.HealthConnectPermissions
 import com.bruhascended.fitapp.repository.ActivityEntryRepository
+import com.bruhascended.fitapp.repository.CoachRepository
+import com.bruhascended.fitapp.widget.CoachWidgetUpdater
+import com.bruhascended.fitapp.cloud.CloudSync
 import com.bruhascended.fitapp.repository.FoodEntryRepository
 import com.bruhascended.fitapp.repository.PreferencesRepository
 import com.bruhascended.fitapp.repository.WeightEntryRepository
 import com.bruhascended.fitapp.ui.settings.SettingsActivity
-import com.bruhascended.fitapp.util.enqueueSyncJob
 import com.bruhascended.fitapp.health.HealthConnectSyncManager
+import com.bruhascended.fitapp.reminders.CoachReminderScheduler
 import com.bruhascended.fitapp.reminders.MealReminderScheduler
+import com.bruhascended.fitapp.reminders.ScoreReminderScheduler
 import com.bruhascended.fitapp.reminders.WeightReminderScheduler
+import com.bruhascended.fitapp.util.cancelWork
 import com.bruhascended.fitapp.workers.UpdateUserWorker
-import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.bruhascended.fitapp.ui.theme.ThemeManager
 
 val runningQOrLater = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
 
@@ -46,8 +53,9 @@ class MainActivity : AppCompatActivity() {
     private val notificationPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) {
-                MealReminderScheduler.rescheduleAll(this)
-                WeightReminderScheduler.rescheduleAll(this)
+                // Reminders are cancelled while notifications are off, so they must be rewritten
+                // the moment permission lands.
+                rescheduleReminders()
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                 !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
             ) {
@@ -57,6 +65,13 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    /**
+     * The menu handed to [me.ibrahimsn.lib.SmoothBottomBar]. Kept so a programmatic tab switch can
+     * go through the same [NavigationUI] path the bar itself uses, which keeps the back stack and
+     * the bar's highlighted index consistent with a real tap.
+     */
+    private var bottomMenu: Menu? = null
     private lateinit var fabPresenter: FabPresenter
     private lateinit var repo: PreferencesRepository
     private lateinit var foodEntryRepository: FoodEntryRepository
@@ -66,11 +81,14 @@ class MainActivity : AppCompatActivity() {
     private val healthPermissionLauncher =
         registerForActivityResult(PermissionController.createRequestPermissionResultContract()) { granted ->
             if (granted.containsAll(HealthConnectPermissions.readPermissions)) {
-                syncHealthConnectData()
+                syncHealthConnectData(force = true)
             }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val _isDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        ThemeManager.applyTheme(this, _isDark)
+
         super.onCreate(savedInstanceState)
         foodEntryRepository = FoodEntryRepository.Delegate(application).getValue(this, ::foodEntryRepository)
         activityEntryRepository =
@@ -89,6 +107,7 @@ class MainActivity : AppCompatActivity() {
 
         immediateSync()
         if (savedInstanceState == null) {
+            handleOpenCoachIntent(intent)
             binding.root.post {
                 offerHealthConnectConnection(userInvoked = false)
             }
@@ -101,43 +120,90 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * MainActivity is `launchMode="singleTask"`, so a widget or notification tap while the app is
+     * already running delivers a new intent here instead of recreating the activity. Without this
+     * override [EXTRA_OPEN_COACH] is dropped and the user lands on whatever tab was last open.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // Keep getIntent() in step, or a later re-read of the intent sees the stale launch one.
+        setIntent(intent)
+        handleOpenCoachIntent(intent)
+    }
+
+    private fun handleOpenCoachIntent(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_OPEN_COACH, false) != true) return
+        if (!::navController.isInitialized) return
+        if (navController.currentDestination?.id == R.id.coachFragment) return
+        val item = bottomMenu?.findItem(R.id.coachFragment)
+        val handled = item != null && NavigationUI.onNavDestinationSelected(item, navController)
+        if (!handled) {
+            runCatching { navController.navigate(R.id.coachFragment) }
+                .onFailure { Log.w(TAG, "Could not open the Coach tab", it) }
+        }
+    }
+
+    /**
+     * Leaving the app is when journal edits (a meal, a weight, a score) are complete, so queue a
+     * backup. Debounced by WorkManager, and a no-op when not signed in.
+     */
+    override fun onStop() {
+        super.onStop()
+        CloudSync.requestSync(applicationContext)
+    }
+
     override fun onResume() {
         super.onResume()
-        MealReminderScheduler.rescheduleAll(this)
-        WeightReminderScheduler.rescheduleAll(this)
+        rescheduleReminders()
         // Never launch the permission sheet from onResume — each return from the flow
         // would fire again and the system stacks GrantPermissionsActivity until MainActivity
         // is force-finished (see logcat: ActivityTaskManager force remove).
         syncHealthConnectDataIfPermitted()
     }
 
+    /**
+     * Rewrites all reminder alarms off the main thread.
+     *
+     * Each `rescheduleAll` does a blocking DataStore read, a notifications-enabled binder call,
+     * channel creation and up to eight AlarmManager round trips. Three of them ran inline in
+     * [onResume], i.e. before the first frame on every cold start, unlock and return from a
+     * child screen — and the alarms they rewrite already survived the resume.
+     */
+    private fun rescheduleReminders() {
+        val appContext = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            MealReminderScheduler.rescheduleAll(appContext)
+            WeightReminderScheduler.rescheduleAll(appContext)
+            ScoreReminderScheduler.rescheduleAll(appContext)
+            CoachReminderScheduler.rescheduleAll(appContext)
+        }
+    }
+
     private fun setupSmoothBottomMenu() {
         val popupMenu = PopupMenu(this, null)
         popupMenu.inflate(R.menu.bottom_menu_items)
         val menu = popupMenu.menu
+        bottomMenu = menu
         binding.bottomNav.setupWithNavController(menu, navController)
     }
 
     private fun immediateSync() {
         repo = PreferencesRepository(this)
-        if (FirebaseAuth.getInstance().currentUser != null) {
-            enqueueSyncJob(this, UpdateUserWorker.WORK_NAME)
-        }
+        // The friends feature published activity totals to `users/{uid}`, readable by any signed-in
+        // account, and signing in for cloud backup switched it back on. It is retired: cancel any
+        // upload an older build left queued.
+        cancelWork(this, UpdateUserWorker.WORK_NAME)
     }
 
     private fun mealRemindersKickoff() {
-        MealReminderScheduler.rescheduleAll(this)
-        WeightReminderScheduler.rescheduleAll(this)
+        // onResume already rescheduled; this only needs to handle the permission prompt.
         promptNotificationPermissionIfNeeded()
     }
 
     private fun promptNotificationPermissionIfNeeded() {
         if (!canShowHealthConnectUi()) return
-        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) {
-            MealReminderScheduler.rescheduleAll(this)
-            WeightReminderScheduler.rescheduleAll(this)
-            return
-        }
+        if (NotificationManagerCompat.from(this).areNotificationsEnabled()) return
         AlertDialog.Builder(this)
             .setTitle(R.string.notifications_permission_title)
             .setMessage(R.string.notifications_permission_message)
@@ -310,7 +376,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun syncHealthConnectData() {
+    /**
+     * @param force bypasses the full-resync throttle. Set when the user just did something that
+     *   implies they want fresh data (granting permissions), not for routine resumes.
+     */
+    private fun syncHealthConnectData(force: Boolean = false) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         lifecycleScope.launch {
             val client = try {
@@ -320,7 +390,19 @@ class MainActivity : AppCompatActivity() {
                 return@launch
             }
             try {
-                HealthConnectSyncManager(this@MainActivity).sync(client)
+                HealthConnectSyncManager(this@MainActivity, forceFullResync = force).sync(client)
+                // A just-finished workout should land in the Coach's week immediately. Guarded on
+                // its own so a Coach failure is never reported as — or allowed to break — a sync
+                // that already succeeded.
+                runCatching {
+                    CoachRepository.getInstance(application).refreshFromHealthConnect(client)
+                    // The widget sets updatePeriodMillis=0 and is driven entirely from here and the
+                    // reminder receiver, so without this it would never reflect a new workout.
+                    CoachWidgetUpdater.refresh(this@MainActivity)
+                    // Fresh Health Connect data and a recounted week: back them up. Debounced,
+                    // and a no-op when not signed in.
+                    CloudSync.requestSync(applicationContext)
+                }.onFailure { Log.w(TAG, "Coach refresh after sync failed", it) }
             } catch (e: Exception) {
                 Log.e(TAG, "Health Connect sync failed", e)
             }
@@ -353,5 +435,11 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "MainActivity"
+
+        /**
+         * Boolean extra. When true the Coach tab is selected on arrival — set by the Coach
+         * reminders, the alarm screen and the streak widget.
+         */
+        const val EXTRA_OPEN_COACH = "com.bruhascended.fitapp.extra.OPEN_COACH"
     }
 }

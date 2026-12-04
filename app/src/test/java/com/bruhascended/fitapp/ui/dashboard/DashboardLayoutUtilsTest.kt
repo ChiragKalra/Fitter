@@ -1,5 +1,6 @@
 package com.bruhascended.fitapp.ui.dashboard
 
+import com.bruhascended.fitapp.ui.score.ScoreCategory
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.math.roundToInt
@@ -69,6 +70,15 @@ class DashboardLayoutUtilsTest {
             "widthFor(SUMMARY_RING) must return DEFAULT_CARD_WIDTH_FRACTION (0.5f) when widthFractions is empty",
             0.5f,
             width,
+        )
+    }
+
+    @Test
+    fun `daily score dashboard sections are 5x2 plus total`() {
+        assertEquals(
+            "Dashboard should expose two Daily Score cards per category plus the total score card",
+            ScoreCategory.entries.size * 2 + 1,
+            DashboardSection.dailyScoreSections.size,
         )
     }
 

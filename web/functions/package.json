@@ -1,0 +1,19 @@
+{
+  "name": "fitter-web-gate",
+  "private": true,
+  "description": "Serves the Fitter web dashboard only to the owner's Google account.",
+  "main": "index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "14.5.0",
+    "firebase-functions": "7.4.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.0"
+  }
+}

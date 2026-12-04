@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
@@ -20,10 +23,23 @@
     <uses-permission android:name="android.permission.health.READ_NUTRITION" />
     <uses-permission android:name="android.permission.health.WRITE_NUTRITION" />
     <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" />
     <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
     <uses-permission android:name="android.permission.health.READ_EXERCISE" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" />
+    <!-- Optional, Coach only: zone 2 / zone 3+ minutes come from heart rate. Never gate syncing
+         on it — see HealthConnectPermissions.heartRatePermission. -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <!-- Optional: lets the Coach reminder and widget read Health Connect with no foreground
+         activity. Never gate syncing on it — see HealthConnectPermissions. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
 
     <queries>
         <package android:name="com.sec.android.app.shealth" />
@@ -74,8 +90,14 @@
         </activity>
         <activity
             android:name=".ui.capturefood.CaptureFoodActivity"
+            android:exported="true"
             android:label="@string/smart_capture"
             android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
             <meta-data
                 android:name="android.support.PARENT_ACTIVITY"
                 android:value="com.bruhascended.fitapp.ui.main.MainActivity" />
@@ -100,6 +122,7 @@
             android:parentActivityName=".ui.main.MainActivity" />
         <activity
             android:name=".ui.logweight.LogWeightActivity"
+            android:exported="false"
             android:label="@string/log_weight"
             android:screenOrientation="portrait">
             <meta-data
@@ -139,12 +162,48 @@
             android:name=".reminders.WeightReminderReceiver"
             android:exported="false" />
         <receiver
+            android:name=".reminders.ScoreReminderReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".reminders.MealReminderBootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".reminders.AutoRoutineReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".reminders.CoachReminderReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".widget.CoachStreakWidgetReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/coach_streak_widget_info" />
+        </receiver>
+        <activity
+            android:name=".ui.score.ScoreActivity"
+            android:label="@string/score"
+            android:screenOrientation="portrait">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.bruhascended.fitapp.ui.main.MainActivity" />
+        </activity>
+        <activity
+            android:name=".ui.score.LogScoreActivity"
+            android:label="@string/log_score"
+            android:screenOrientation="portrait">
+            <meta-data
+                android:name="android.support.PARENT_ACTIVITY"
+                android:value="com.bruhascended.fitapp.ui.main.MainActivity" />
+        </activity>
         <activity
             android:name=".ui.main.MainActivity"
             android:exported="true"

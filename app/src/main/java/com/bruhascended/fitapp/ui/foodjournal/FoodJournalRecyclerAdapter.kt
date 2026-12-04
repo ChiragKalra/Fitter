@@ -125,30 +125,36 @@ class FoodJournalRecyclerAdapter (
             separatorInfo.nutrientInfo.forEach { (type, value) ->
                 if (type == null) return@forEach
                 when (type) {
-                    NutrientType.Protein -> textviewProteinGram
-                    NutrientType.Carbs -> textviewCarbsGram
-                    NutrientType.Fat -> textviewFatGram
-                    NutrientType.AddedSugar -> textviewAddedSugarGram
-                }.text = QuantityType.Gram.toString(mContext, value)
+                    NutrientType.Protein -> textviewProteinGram.text = QuantityType.Gram.toString(mContext, value)
+                    NutrientType.Carbs -> textviewCarbsGram.text = QuantityType.Gram.toString(mContext, value)
+                    NutrientType.Fat -> textviewFatGram.text = QuantityType.Gram.toString(mContext, value)
+                    NutrientType.AddedSugar -> textviewAddedSugarGram.text = QuantityType.Gram.toString(mContext, value)
+                    else -> {}
+                }
 
-                when (type) {
+                val progressBar = when (type) {
                     NutrientType.Protein -> progressbarProtein
                     NutrientType.Carbs -> progressbarCarbs
                     NutrientType.Fat -> progressbarFat
                     NutrientType.AddedSugar -> progressbarAddedSugar
-                }.apply {
-                    progressMax = when (type) {
-                        NutrientType.Protein ->
-                            prefRepo.nutritionGoalsFlow.proteins
-                        NutrientType.Carbs ->
-                            prefRepo.nutritionGoalsFlow.carbs
-                        NutrientType.Fat ->
-                            prefRepo.nutritionGoalsFlow.fats
-                        NutrientType.AddedSugar ->
-                            prefRepo.nutritionGoalsFlow.addedSugar
-                    }.toFloat()
-                    progress = 0f
-                    setProgressWithAnimation(value.toFloat(), AnimationDuration.VERY_LONG.ms)
+                    else -> null
+                }
+                if (progressBar != null) {
+                    progressBar.apply {
+                        progressMax = when (type) {
+                            NutrientType.Protein ->
+                                prefRepo.nutritionGoalsFlow.proteins
+                            NutrientType.Carbs ->
+                                prefRepo.nutritionGoalsFlow.carbs
+                            NutrientType.Fat ->
+                                prefRepo.nutritionGoalsFlow.fats
+                            NutrientType.AddedSugar ->
+                                prefRepo.nutritionGoalsFlow.addedSugar
+                            else -> 0
+                        }.toFloat()
+                        progress = 0f
+                        setProgressWithAnimation(value.toFloat(), AnimationDuration.VERY_LONG.ms)
+                    }
                 }
             }
         }
@@ -166,7 +172,7 @@ class FoodJournalRecyclerAdapter (
         val food = foodEntry.food
         val entry = foodEntry.entry
 
-        textviewMeal.text = entry.mealType.getString(mContext)
+        textviewMeal.text = DateTimePresenter(mContext, entry.timeInMillis).condensedTime
         textviewCalories.text = mContext.getString(
             calorie_count,
             entry.calories.toString()
@@ -184,14 +190,46 @@ class FoodJournalRecyclerAdapter (
         textviewCarbsGram.text = mContext.getString(R.string.zero_gm)
         textviewFatGram.text = mContext.getString(R.string.zero_gm)
         textviewAddedSugarGram.text = mContext.getString(R.string.zero_gm)
+        textviewSatFatGram.visibility = View.GONE
+        textviewSodiumMg.visibility = View.GONE
+        textviewThcMg.visibility = View.GONE
+        textviewAlcoholMl.visibility = View.GONE
+
         food.nutrientInfo.forEach { (type, value) ->
             if (type == null) return@forEach
+            val amt = value * weight
             when (type) {
-                NutrientType.Protein -> textviewProteinGram
-                NutrientType.Carbs -> textviewCarbsGram
-                NutrientType.Fat -> textviewFatGram
-                NutrientType.AddedSugar -> textviewAddedSugarGram
-            }.text = QuantityType.Gram.toString(mContext, value*weight)
+                NutrientType.Protein -> textviewProteinGram.text = QuantityType.Gram.toString(mContext, amt)
+                NutrientType.Carbs -> textviewCarbsGram.text = QuantityType.Gram.toString(mContext, amt)
+                NutrientType.Fat -> textviewFatGram.text = QuantityType.Gram.toString(mContext, amt)
+                NutrientType.AddedSugar -> textviewAddedSugarGram.text = QuantityType.Gram.toString(mContext, amt)
+                NutrientType.SaturatedFat -> if (amt > 0.0) {
+                    textviewSatFatGram.text = QuantityType.Gram.toString(mContext, amt)
+                    textviewSatFatGram.visibility = View.VISIBLE
+                }
+                NutrientType.Sodium -> if (amt > 0.0) {
+                    textviewSodiumMg.text = "${QuantityType.doubleToString(amt)} mg"
+                    textviewSodiumMg.visibility = View.VISIBLE
+                }
+                NutrientType.Thc -> if (amt > 0.0) {
+                    textviewThcMg.text = "${QuantityType.doubleToString(amt)} mg"
+                    textviewThcMg.visibility = View.VISIBLE
+                }
+                NutrientType.Alcohol -> if (amt > 0.0) {
+                    textviewAlcoholMl.text = QuantityType.Milliliter.toString(mContext, amt)
+                    textviewAlcoholMl.visibility = View.VISIBLE
+                }
+            }
+        }
+
+        val hasRow2 = food.nutrientInfo.any { (type, value) ->
+            type in listOf(NutrientType.SaturatedFat, NutrientType.Sodium, NutrientType.Thc, NutrientType.Alcohol) && value > 0.0
+        }
+        layoutNutrientsRow2.visibility = if (hasRow2) View.VISIBLE else View.GONE
+        holder.layoutNutrientsWrapHeight = if (hasRow2) {
+            mContext.resources.getDimension(R.dimen.nutrient_details_height_double).toInt()
+        } else {
+            mContext.resources.getDimension(R.dimen.nutrient_details_height).toInt()
         }
 
         root.setOnClickListener {

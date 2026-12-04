@@ -8,11 +8,9 @@ import com.bruhascended.db.activity.ActivityEntryDatabase
 import com.bruhascended.db.activity.ActivityEntryDatabaseFactory
 import com.bruhascended.db.activity.entities.ActivityEntry
 import com.bruhascended.db.activity.types.ActivityType
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 import java.util.*
 
 
@@ -24,12 +22,6 @@ class ActivityEntryDbTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = ActivityEntryDatabaseFactory(context).allowMainThreadOperations(false).build()
-    }
-
-    @After
-    @Throws(IOException::class)
-    fun closeDb() {
-        db.close()
     }
 
     @Test

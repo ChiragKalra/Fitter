@@ -17,13 +17,13 @@
     <color name="white_500">#CDCDCD</color>
     <color name="white_200">#AEAEAE</color>
 
-    <color name="purple_700">#8132B3</color>
-    <color name="purple_500">#8B00EE</color>
-    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_700">#D92D8A</color>
+    <color name="purple_500">#FF4FB8</color>
+    <color name="purple_200">#FFFF9AD5</color>
 
-    <color name="blue_700">#1459CC</color>
-    <color name="blue_500">#4285F4</color>
-    <color name="blue_200">#9BB4DD</color>
+    <color name="blue_700">#00A7C7</color>
+    <color name="blue_500">#00D5FF</color>
+    <color name="blue_200">#7CEEFF</color>
 
     <color name="red_700">#9E4141</color>
     <color name="red_500">#F44</color>
@@ -32,11 +32,106 @@
     <color name="green_700">#2E7332</color>
     <color name="green_500">#18A118</color>
     <color name="green_200">#8DCA8D</color>
-    
+
     <color name="circle_blue">#66ffff</color>
     <color name="circle_green">#9CFF0B</color>
     <color name="circle_yellow">#ffcc00</color>
 
     <color name="settings_card_stroke">#20000000</color>
 
+    <!-- ── Theme: Emerald (green primary) ── -->
+    <color name="emerald_500">#00C853</color>
+    <color name="emerald_700">#00963D</color>
+    <color name="emerald_200">#69F0AE</color>
+
+    <!-- ── Theme: Crimson (red primary) ── -->
+    <color name="crimson_500">#F44336</color>
+    <color name="crimson_700">#C62828</color>
+    <color name="crimson_200">#EF9A9A</color>
+
+    <!-- ── Theme: Violet (deep purple primary) ── -->
+    <color name="violet_500">#7C4DFF</color>
+    <color name="violet_700">#5E35B1</color>
+    <color name="violet_200">#B39DDB</color>
+
+    <!-- ── Theme: Amber (warm orange primary) ── -->
+    <color name="amber_500">#FF9800</color>
+    <color name="amber_700">#E65100</color>
+    <color name="amber_200">#FFCC80</color>
+
+    <!-- ── Theme: Rose (pink primary) ── -->
+    <color name="rose_500">#E91E63</color>
+    <color name="rose_700">#AD1457</color>
+    <color name="rose_200">#F48FB1</color>
+
+    <!-- ── Theme: Teal (teal primary) ── -->
+    <color name="teal_500">#009688</color>
+    <color name="teal_700">#00695C</color>
+    <color name="teal_200">#80CBC4</color>
+
+    <!-- ── Theme: Indigo (indigo primary) ── -->
+    <color name="indigo_500">#3F51B5</color>
+    <color name="indigo_700">#283593</color>
+    <color name="indigo_200">#9FA8DA</color>
+
+    <!-- ── Theme: Lime (yellow-green primary) ── -->
+    <color name="lime_500">#CDDC39</color>
+    <color name="lime_700">#9E9D24</color>
+    <color name="lime_200">#E6EE9C</color>
+
+    <!-- ── Theme: Coral (salmon primary) ── -->
+    <color name="coral_500">#FF5722</color>
+    <color name="coral_700">#BF360C</color>
+    <color name="coral_200">#FFAB91</color>
+
+    <!-- ── Theme: Sapphire (deep blue primary) ── -->
+    <color name="sapphire_500">#1565C0</color>
+    <color name="sapphire_700">#0D47A1</color>
+    <color name="sapphire_200">#90CAF9</color>
+
+    <!-- ── Theme: Mint (light green primary) ── -->
+    <color name="mint_500">#26C6DA</color>
+    <color name="mint_700">#00838F</color>
+    <color name="mint_200">#80DEEA</color>
+
+    <!-- ── Theme: Sunset (warm magenta primary) ── -->
+    <color name="sunset_500">#FF4081</color>
+    <color name="sunset_700">#C51162</color>
+    <color name="sunset_200">#FF80AB</color>
+
+    <!-- Dark surface variants for dark themes -->
+    <color name="dark_surface_emerald">#0D1F14</color>
+    <color name="dark_surface_crimson">#1F0D0D</color>
+    <color name="dark_surface_violet">#120D1F</color>
+    <color name="dark_surface_amber">#1F160D</color>
+    <color name="dark_surface_rose">#1F0D14</color>
+    <color name="dark_surface_teal">#0D1F1E</color>
+    <color name="dark_surface_indigo">#0D0F1F</color>
+    <color name="dark_surface_lime">#181F0D</color>
+    <color name="dark_surface_coral">#1F120D</color>
+    <color name="dark_surface_sapphire">#0D1220</color>
+    <color name="dark_surface_mint">#0D1C1F</color>
+    <color name="dark_surface_sunset">#1F0D16</color>
+
+
+    <!-- ── Coach weekly widget ──────────────────────────────────────────────────────────────
+         Appended, never reordered: other streams own entries above.
+
+         Only the non-Material colours live here. surface/onSurface/primary reach the widget
+         through GlanceTheme from CoachWidgetTheme, so the user's APP_COLOR_THEME seed drives the
+         widget exactly as it drives the app. Light and dark sit side by side in values/ and
+         values-night/ so they cannot drift apart. -->
+    <color name="coach_widget_surface">#FFFFFFFF</color>
+    <color name="coach_widget_on_surface">#FF1B1B1B</color>
+    <!-- onSurface @ 0.60: secondary text. -->
+    <color name="coach_widget_on_surface_dim">#991B1B1B</color>
+    <!-- onSurface @ 0.42: the faintest text. -->
+    <color name="coach_widget_on_surface_faint">#6B1B1B1B</color>
+    <!-- onSurface @ 0.10: an empty bar's track. -->
+    <color name="coach_widget_track">#1A1B1B1B</color>
+    <!-- A met minimum. Green700, the same "counted" green as the Coach tab. -->
+    <color name="coach_widget_counted">#FF237332</color>
+    <!-- previewLayout only: the picker cannot read APP_COLOR_THEME, so the illustration uses the
+         default OCEAN seed darkened to stay legible on white. -->
+    <color name="coach_widget_accent_preview">#00A7C7</color>
 </resources>

@@ -8,11 +8,9 @@ import com.bruhascended.db.weight.WeightEntryDatabase
 import com.bruhascended.db.weight.WeightEntryDatabaseFactory
 import com.bruhascended.db.weight.entities.WeightEntry
 import com.bruhascended.db.weight.types.WeightType
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 import java.util.*
 
 
@@ -24,12 +22,6 @@ class WeightEntryDbTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = WeightEntryDatabaseFactory(context).allowMainThreadOperations(false).build()
-    }
-
-    @After
-    @Throws(IOException::class)
-    fun closeDb() {
-        db.close()
     }
 
     @Test

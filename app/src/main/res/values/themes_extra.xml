@@ -1,0 +1,808 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Theme: Emerald -->
+    <style name="AppTheme.EmeraldLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/emerald_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/emerald_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/emerald_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/emerald_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/emerald_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/emerald_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.EmeraldDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/emerald_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_emerald</item>
+        <item name="colorAccent">@color/emerald_200</item>
+        <item name="backgroundColor">@color/dark_surface_emerald</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/emerald_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/emerald_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/emerald_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Crimson -->
+    <style name="AppTheme.CrimsonLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/crimson_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/crimson_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/crimson_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/crimson_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/crimson_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.CrimsonDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/crimson_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_crimson</item>
+        <item name="colorAccent">@color/crimson_200</item>
+        <item name="backgroundColor">@color/dark_surface_crimson</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/crimson_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/crimson_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Violet -->
+    <style name="AppTheme.VioletLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/violet_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/violet_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/violet_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/violet_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/violet_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.VioletDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/violet_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_violet</item>
+        <item name="colorAccent">@color/violet_200</item>
+        <item name="backgroundColor">@color/dark_surface_violet</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/violet_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/violet_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Amber -->
+    <style name="AppTheme.AmberLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/amber_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/amber_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/amber_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/amber_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/amber_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.AmberDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/amber_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_amber</item>
+        <item name="colorAccent">@color/amber_200</item>
+        <item name="backgroundColor">@color/dark_surface_amber</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/amber_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/amber_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Rose -->
+    <style name="AppTheme.RoseLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/rose_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/rose_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/rose_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/rose_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/rose_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.RoseDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/rose_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_rose</item>
+        <item name="colorAccent">@color/rose_200</item>
+        <item name="backgroundColor">@color/dark_surface_rose</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/rose_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/rose_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Teal -->
+    <style name="AppTheme.TealLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/teal_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/teal_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/teal_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/teal_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/teal_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/teal_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.TealDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/teal_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_teal</item>
+        <item name="colorAccent">@color/teal_200</item>
+        <item name="backgroundColor">@color/dark_surface_teal</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/teal_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/teal_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/teal_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Indigo -->
+    <style name="AppTheme.IndigoLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/indigo_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/indigo_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/indigo_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/indigo_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/indigo_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.IndigoDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/indigo_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_indigo</item>
+        <item name="colorAccent">@color/indigo_200</item>
+        <item name="backgroundColor">@color/dark_surface_indigo</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/indigo_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/indigo_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Lime -->
+    <style name="AppTheme.LimeLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/lime_700</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/lime_700</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/lime_700</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/lime_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/lime_700</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/lime_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.LimeDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/lime_500</item>
+        <item name="colorPrimaryDark">@color/dark_surface_lime</item>
+        <item name="colorAccent">@color/lime_500</item>
+        <item name="backgroundColor">@color/dark_surface_lime</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/lime_500</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/lime_500</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/lime_500</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Coral -->
+    <style name="AppTheme.CoralLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/coral_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/coral_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/coral_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/coral_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/coral_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.CoralDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/coral_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_coral</item>
+        <item name="colorAccent">@color/coral_200</item>
+        <item name="backgroundColor">@color/dark_surface_coral</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/coral_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/coral_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Sapphire -->
+    <style name="AppTheme.SapphireLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/sapphire_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/sapphire_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/sapphire_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/sapphire_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/sapphire_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.SapphireDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/sapphire_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_sapphire</item>
+        <item name="colorAccent">@color/sapphire_200</item>
+        <item name="backgroundColor">@color/dark_surface_sapphire</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/sapphire_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/sapphire_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Mint -->
+    <style name="AppTheme.MintLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/mint_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/mint_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/mint_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/mint_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/mint_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/mint_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.MintDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/mint_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_mint</item>
+        <item name="colorAccent">@color/mint_200</item>
+        <item name="backgroundColor">@color/dark_surface_mint</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/mint_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/mint_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/mint_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+    <!-- Theme: Sunset -->
+    <style name="AppTheme.SunsetLight" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/sunset_500</item>
+        <item name="colorPrimaryDark">@color/white_700</item>
+        <item name="colorAccent">@color/sunset_500</item>
+        <item name="backgroundColor">@color/white_700</item>
+        <item name="headerBackgroundColor">@color/white_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_white_700</item>
+        <item name="trackbarBackgroundColor">@color/white_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/white_500</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/sunset_500</item>
+        <item name="android:textColorPrimary">@color/black_700</item>
+        <item name="headingTextColor">@color/sunset_700</item>
+        <item name="android:textColor">@color/black_700</item>
+        <item name="android:textColorSecondary">@color/black_500</item>
+        <item name="android:textColorHint">@color/sunset_500</item>
+        <item name="colorControlPurple">@color/purple_700</item>
+        <item name="colorControlGreen">@color/green_700</item>
+        <item name="colorControlBlue">@color/blue_700</item>
+        <item name="colorControlRed">@color/red_700</item>
+        <item name="newFabStyle">@style/LightTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/LightTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/LightTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/LightTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/LightTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/LightTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/LightTheme.EditTextTheme</item>
+    </style>
+
+    <style name="AppTheme.SunsetDark" parent="AppTheme.ParentTheme">
+        <item name="colorPrimary">@color/sunset_200</item>
+        <item name="colorPrimaryDark">@color/dark_surface_sunset</item>
+        <item name="colorAccent">@color/sunset_200</item>
+        <item name="backgroundColor">@color/dark_surface_sunset</item>
+        <item name="headerBackgroundColor">@color/black_900</item>
+        <item name="translucentBackgroundColor">@color/translucent_black_700</item>
+        <item name="trackbarBackgroundColor">@color/black_200</item>
+        <item name="colorOnPrimary">?backgroundColor</item>
+        <item name="android:windowBackground">?backgroundColor</item>
+        <item name="android:navigationBarColor">?backgroundColor</item>
+        <item name="selectedItemBackground">@color/black_500</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="tabBackground">?backgroundColor</item>
+        <item name="tabSelectedTextColor">@color/sunset_200</item>
+        <item name="android:textColorPrimary">@color/white_700</item>
+        <item name="headingTextColor">@color/sunset_200</item>
+        <item name="android:textColor">@color/white_700</item>
+        <item name="android:textColorSecondary">@color/white_500</item>
+        <item name="android:textColorHint">@color/grey</item>
+        <item name="colorControlPurple">@color/purple_200</item>
+        <item name="colorControlGreen">@color/green_200</item>
+        <item name="colorControlBlue">@color/blue_200</item>
+        <item name="colorControlRed">@color/red_200</item>
+        <item name="newFabStyle">@style/DarkTheme.NewFabTheme</item>
+        <item name="closeFabStyle">@style/DarkTheme.CloseFabTheme</item>
+        <item name="miniFabStyle">@style/DarkTheme.MiniFabTheme</item>
+        <item name="appBarLayoutStyle">@style/DarkTheme.AppBarOverlay</item>
+        <item name="actionModeStyle">@style/DarkTheme.ActionMode</item>
+        <item name="android:alertDialogTheme">@style/DarkTheme.AlertDialog</item>
+        <item name="editTextStyle">@style/DarkTheme.EditTextTheme</item>
+    </style>
+
+</resources>

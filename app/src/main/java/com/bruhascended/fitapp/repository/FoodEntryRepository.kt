@@ -13,8 +13,11 @@ import com.bruhascended.db.food.entities.DayEntry
 import com.bruhascended.db.food.entities.Entry
 import com.bruhascended.db.food.entities.Food
 import com.bruhascended.db.food.entities.FoodEntry
+import com.bruhascended.db.food.entities.GeminiCallRecord
+import com.bruhascended.db.food.entities.CaptureHistoryRecord
 import com.bruhascended.fitapp.health.HealthConnectNutritionExport
 import com.bruhascended.fitapp.health.HealthConnectNutritionSync
+import com.bruhascended.fitapp.health.NutritionImportPlanner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,8 +85,12 @@ class FoodEntryRepository(
     /** Replace-edit must be sequential delete → insert so Health Connect purge + IDs stay coherent. */
     suspend fun replaceJournalEntry(previous: FoodEntry?, food: Food, entry: Entry): Long =
         withContext(Dispatchers.IO) {
-            previous?.let { deleteEntryInternal(it) }
-            val id = db.insertEntry(food, entry)
+            previous?.let { purgeClientExportBeforeLocalDeleteIfNeeded(it) }
+            var id: Long = -1
+            db.runInTransaction {
+                previous?.let { db.deleteEntry(it) }
+                id = db.insertEntry(food, entry)
+            }
             maybePushNutritionExport(id)
             id
         }
@@ -131,6 +138,8 @@ class FoodEntryRepository(
 
     fun loadLiveFoodEntries(): LiveData<List<FoodEntry>> = db.loadFoodEntry().allLive()
 
+    fun loadFoodEntriesFlow(): Flow<List<FoodEntry>> = db.loadFoodEntry().allFlow()
+
     fun loadLiveSeparator(date: Date): LiveData<DayEntry?> =
         db.getLiveDayEntry(date.time)
 
@@ -142,6 +151,9 @@ class FoodEntryRepository(
 
     fun loadFoodDayEntriesRangeSync(startDate: Date, endDate: Date): List<DayEntry> =
         db.getDayEntriesInRangeSync(startDate, endDate)
+
+    fun loadFoodEntriesRangeSync(startDate: Date, endDate: Date): List<FoodEntry> =
+        db.loadFoodEntry().rangeSync(startDate.time, endDate.time)
 
     fun hasFoodLoggedAfter(timeInMillis: Long): Boolean =
         db.entryManager().countAfter(timeInMillis) > 0
@@ -175,21 +187,33 @@ class FoodEntryRepository(
     }
 
     /**
-     * Replaces local food journal with [NutritionRecord] data from Health Connect (other apps).
-     * Clears NutritionRecord rows previously written by [mApp]'s Health Connect exporter first so
-     * destructive re-import doesn't leave orphaned Fitter meals in Health Connect.
+     * Brings the journal's Health Connect imports in line with Health Connect (other apps' meals,
+     * last [HealthConnectNutritionSync.DAYS_BACK] days). Meals logged in Fitter, the food
+     * catalogue and Fitter's records in Health Connect are left alone; see
+     * [NutritionImportPlanner] for the rules.
      */
-    suspend fun replaceJournalFromHealthConnect(client: HealthConnectClient) =
+    suspend fun reconcileJournalWithHealthConnect(client: HealthConnectClient) =
         withContext(Dispatchers.IO) {
-            runCatching {
-                HealthConnectNutritionExport.deleteNutritionRecordsAuthoredBy(client, mApp.packageName)
-            }.onFailure { Log.w(TAG, "Pre-replace HC app-origin purge: ${it.message}") }
-
-            val pairs = HealthConnectNutritionSync.fetchNutritionPairs(client)
-            db.clearAllFoodData()
-            for ((food, entry) in pairs) {
-                db.insertEntry(food, entry)
+            val snapshot = HealthConnectNutritionSync.fetchImportSnapshot(client, mApp.packageName)
+            var deleted = 0
+            var inserted = 0
+            db.runInTransaction {
+                val phoneImported = db.loadFoodEntry().allSync().filter { it.entry.hcId != null }
+                val plan = NutritionImportPlanner.plan(
+                    phoneImported = phoneImported,
+                    fetched = snapshot.fetched,
+                    presentIds = snapshot.presentIds,
+                    deleteWindow = snapshot.deleteWindow,
+                )
+                if (plan.deletesSkipped) {
+                    Log.w(TAG, "Health Connect returned no meals at all; keeping every imported row")
+                }
+                plan.delete.forEach { db.deleteEntry(it) }
+                plan.insert.forEach { (food, entry) -> db.insertEntry(food, entry) }
+                deleted = plan.delete.size
+                inserted = plan.insert.size
             }
+            Log.i(TAG, "HC nutrition reconcile: $inserted imported row(s) added/updated, $deleted removed")
         }
 
     suspend fun upsertFromHcRecord(food: Food, entry: Entry) =
@@ -220,6 +244,27 @@ class FoodEntryRepository(
     fun clearAllFoodData() {
         db.clearAllFoodData()
     }
+
+    fun loadGeminiCallRecordsFlow(): Flow<List<GeminiCallRecord>> =
+        db.geminiCallRecordManager().loadAllFlow()
+
+    suspend fun insertGeminiCallRecord(record: GeminiCallRecord) =
+        withContext(Dispatchers.IO) {
+            db.geminiCallRecordManager().insert(record)
+        }
+
+    fun loadCaptureHistoryLive(): LiveData<List<CaptureHistoryRecord>> =
+        db.captureHistoryManager().loadAllLive()
+
+    suspend fun insertCaptureHistory(record: CaptureHistoryRecord): Long =
+        withContext(Dispatchers.IO) {
+            db.captureHistoryManager().insert(record)
+        }
+
+    suspend fun updateCaptureHistoryStatus(id: Long, status: String, errorMessage: String? = null) =
+        withContext(Dispatchers.IO) {
+            db.captureHistoryManager().updateStatus(id, status, errorMessage)
+        }
 
     private suspend fun purgeClientExportBeforeLocalDeleteIfNeeded(foodEntry: FoodEntry) {
         val row = foodEntry.entry

@@ -1,7 +1,6 @@
 package com.bruhascended.db.food.entities
 
 import androidx.room.*
-import com.bruhascended.db.food.types.MealType
 import com.bruhascended.db.food.types.QuantityType
 import java.io.Serializable
 import java.util.*
@@ -11,7 +10,6 @@ data class Entry (
     val calories: Int,
     val quantity: Double,
     val quantityType: QuantityType,
-    val mealType: MealType,
     val timeInMillis: Long,
     /** Health Connect record ID for incremental sync (null for manual entries). */
     val hcId: String? = null,

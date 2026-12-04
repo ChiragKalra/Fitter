@@ -5,14 +5,10 @@ import android.content.Intent
 import android.widget.TextView
 import androidx.core.view.isVisible
 import com.bruhascended.fitapp.databinding.ActivityMainBinding
-import com.bruhascended.fitapp.health.SamsungHealthLauncher
-import com.bruhascended.fitapp.ui.addFood.FoodSearchActivity
-import com.bruhascended.fitapp.ui.addfriends.AddFriendsActivity
 import com.bruhascended.fitapp.ui.capturefood.CaptureFoodActivity
 import com.bruhascended.fitapp.ui.logweight.LogWeightActivity
 import com.bruhascended.fitapp.util.*
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import com.google.firebase.auth.FirebaseAuth
 
 class FabPresenter(
     private val mActivity: Activity,
@@ -29,39 +25,31 @@ class FabPresenter(
     var areMiniFabsVisible = false
 
     private var fabDetails: LinkedHashSet<FabInfo>
-    private var addFriendsFab: FabInfo
 
     init {
         binding.fabsLayout.apply {
             fabDetails = linkedSetOf(
+                FabInfo(
+                    destination = com.bruhascended.fitapp.ui.addworkout.AddWorkoutActivity::class.java,
+                    buttonView = addWorkoutButton,
+                    descriptionView = textWorkout,
+                ),
                 FabInfo(
                     destination = LogWeightActivity::class.java,
                     buttonView = addWeightButton,
                     descriptionView = textWeight,
                 ),
                 FabInfo(
+                    destination = com.bruhascended.fitapp.ui.score.LogScoreActivity::class.java,
+                    buttonView = addScoreButton,
+                    descriptionView = textScore,
+                ),
+                FabInfo(
                     destination = CaptureFoodActivity::class.java,
                     buttonView = smartCaptureButton,
                     descriptionView = textSmartCapture,
                 ),
-                FabInfo(
-                    destination = FoodSearchActivity::class.java,
-                    buttonView = addFoodButton,
-                    descriptionView = textFood,
-                ),
-                FabInfo(
-                    destination = null,
-                    buttonView = addSamsungHealthFoodButton,
-                    descriptionView = textSamsungHealth,
-                    onClick = { SamsungHealthLauncher.openLogFood(mActivity) },
-                ),
             )
-            addFriendsFab = FabInfo(
-                destination = AddFriendsActivity::class.java,
-                buttonView = addFriendsButton,
-                descriptionView = textFriends,
-            )
-            fabDetails.add(addFriendsFab)
         }
     }
 
@@ -106,20 +94,9 @@ class FabPresenter(
         }
     }
 
-    private fun toggleAddFriendsFab() {
-        if (FirebaseAuth.getInstance().currentUser?.uid != null) {
-            fabDetails.add(addFriendsFab)
-        } else {
-            fabDetails.remove(addFriendsFab)
-            addFriendsFab.buttonView.isVisible = false
-            addFriendsFab.descriptionView.isVisible = false
-        }
-    }
-
     private fun setupEntryAndExit() {
         binding.fabsLayout.apply {
             binding.addActionButton.setOnClickListener {
-                toggleAddFriendsFab()
                 areMiniFabsVisible = true
                 binding.addActionButton.animateRotation(135f).animateFadeOut()
                 cancelActionButton.animateRotation(135f).animateFadeIn(1f)

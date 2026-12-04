@@ -48,14 +48,22 @@ class WeightEntryRepository(
     fun loadEntriesRangeSync(startDate: Date, endDate: Date): List<WeightEntry> =
         db.entryManager().getTimeRangeSync(startDate.time, endDate.time)
 
+    fun loadAllSync(): List<WeightEntry> =
+        db.entryManager().loadAllSync()
+
+    fun loadAllFlow(): Flow<List<WeightEntry>> =
+        db.entryManager().getTimeRangeFlow(0L, Long.MAX_VALUE)
+
     fun latestSync(): WeightEntry? = db.entryManager().latestSync()
 
     fun latestLive(): LiveData<WeightEntry?> = db.entryManager().latestLive()
 
+    private val appPackage = context.applicationContext.packageName
+
     suspend fun replaceFromHealthConnect(client: HealthConnectClient) =
         withContext(Dispatchers.IO) {
-            val entries = HealthConnectWeightSync.importWeights(client)
-            db.clearAllWeightData()
+            val entries = HealthConnectWeightSync.importWeights(client, appPackage)
+            db.entryManager().deleteHealthConnectEntries()
             if (entries.isNotEmpty()) {
                 db.entryManager().insertAll(entries)
             }
@@ -72,6 +80,11 @@ class WeightEntryRepository(
     fun deleteByHcId(hcId: String) {
         db.entryManager().deleteByHcId(hcId)
     }
+
+    suspend fun deleteEntry(entry: WeightEntry) =
+        withContext(Dispatchers.IO) {
+            db.entryManager().delete(entry)
+        }
 
     fun clearAllWeightData() {
         db.clearAllWeightData()

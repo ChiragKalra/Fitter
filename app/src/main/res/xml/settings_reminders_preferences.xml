@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/meal_reminders_category_title">
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_consumed"
+            android:key="REMINDER_BREAKFAST_ENABLED"
+            android:title="@string/meal_reminder_breakfast_title_clean"
+            app:defaultMinutesValue="480"
+            app:minutesPreferenceKey="REMINDER_BREAKFAST_MINUTES"
+            app:switchDefaultChecked="false"
+            app:timePickerTitle="@string/meal_reminder_pick_breakfast_time" />
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_auto_awesome"
+            android:key="REMINDER_LUNCH_ENABLED"
+            android:title="@string/meal_reminder_lunch_title_clean"
+            app:defaultMinutesValue="900"
+            app:minutesPreferenceKey="REMINDER_LUNCH_MINUTES"
+            app:switchDefaultChecked="true"
+            app:timePickerTitle="@string/meal_reminder_pick_lunch_time" />
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="false"
+            android:icon="@drawable/ic_energy_burn"
+            android:key="REMINDER_SNACK_ENABLED"
+            android:title="@string/meal_reminder_snack_title_clean"
+            app:defaultMinutesValue="1140"
+            app:minutesPreferenceKey="REMINDER_SNACK_MINUTES"
+            app:switchDefaultChecked="false"
+            app:timePickerTitle="@string/meal_reminder_pick_snack_time" />
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_duration"
+            android:key="REMINDER_DINNER_ENABLED"
+            android:title="@string/meal_reminder_dinner_title_clean"
+            app:defaultMinutesValue="1320"
+            app:minutesPreferenceKey="REMINDER_DINNER_MINUTES"
+            app:switchDefaultChecked="true"
+            app:timePickerTitle="@string/meal_reminder_pick_dinner_time" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/score_reminders_category_title">
+
+        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
+            android:defaultValue="true"
+            android:icon="@drawable/ic_score"
+            android:key="SCORE_REMINDER_ENABLED"
+            android:title="@string/score_reminder_title_clean"
+            app:defaultMinutesValue="1380"
+            app:minutesPreferenceKey="SCORE_REMINDER_MINUTES"
+            app:switchDefaultChecked="true"
+            app:timePickerTitle="@string/score_reminder_pick_time" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

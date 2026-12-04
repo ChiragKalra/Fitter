@@ -13,7 +13,7 @@ import com.bruhascended.db.weight.entities.WeightEntry
     entities = [
         WeightEntry::class,
      ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(
@@ -37,6 +37,12 @@ abstract class WeightEntryDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Re-align Room identity hash with current entities (no column changes).
+            }
+        }
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE weight_entry ADD COLUMN chest REAL DEFAULT NULL")
+                db.execSQL("ALTER TABLE weight_entry ADD COLUMN waist REAL DEFAULT NULL")
             }
         }
     }

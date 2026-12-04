@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background for the initial and preview layouts only. The live Glance face paints its own
+     surface from GlanceTheme so it can follow the user's colour theme; these two static layouts
+     cannot, so they use the resource colour directly. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/coach_widget_surface" />
+    <corners android:radius="16dp" />
+</shape>

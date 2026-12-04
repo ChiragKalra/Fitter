@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="18dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_separator"
+        android:backgroundTint="?headerBackgroundColor"
+        android:clipToPadding="false"
+        android:elevation="4dp"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="16dp"
+        android:animateLayoutChanges="true">
+
+        <TextView
+            android:id="@+id/textview_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="?android:textColorHint"
+            android:textSize="18sp"
+            android:layout_marginEnd="16dp"
+            app:layout_constraintEnd_toStartOf="@id/button_expand"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Today" />
+
+        <ImageButton
+            android:id="@+id/button_expand"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/ic_arrow_down"
+            android:background="@drawable/bg_prediction"
+            app:layout_constraintTop_toTopOf="@id/textview_date"
+            app:layout_constraintBottom_toBottomOf="@id/textview_date"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:contentDescription="@string/expand" />
+
+        <TextView
+            android:id="@+id/textview_food_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="@string/food"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/textview_activity_label"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textview_date" />
+
+        <TextView
+            android:id="@+id/textview_activity_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/activity"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/textview_move_label"
+            app:layout_constraintStart_toEndOf="@id/textview_food_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_label" />
+
+        <TextView
+            android:id="@+id/textview_move_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/move_min"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/textview_weight_label"
+            app:layout_constraintStart_toEndOf="@id/textview_activity_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_label" />
+
+        <TextView
+            android:id="@+id/textview_weight_label"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/net_weight"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/textview_move_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_label" />
+
+        <TextView
+            android:id="@+id/textview_food_calories"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="?colorControlGreen"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toEndOf="@id/textview_food_label"
+            app:layout_constraintStart_toStartOf="@id/textview_food_label"
+            app:layout_constraintTop_toBottomOf="@id/textview_food_label"
+            tools:text="1200 kcal" />
+
+        <TextView
+            android:id="@+id/textview_activity_calories"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="?colorControlRed"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toEndOf="@id/textview_activity_label"
+            app:layout_constraintStart_toStartOf="@id/textview_activity_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_calories"
+            tools:text="480 kcal" />
+
+        <TextView
+            android:id="@+id/textview_move_min"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="?colorControlPurple"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toEndOf="@id/textview_move_label"
+            app:layout_constraintStart_toStartOf="@id/textview_move_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_calories"
+            tools:text="42 min" />
+
+        <TextView
+            android:id="@+id/textview_weight"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="?colorControlBlue"
+            android:textSize="15sp"
+            app:layout_constraintEnd_toEndOf="@id/textview_weight_label"
+            app:layout_constraintStart_toStartOf="@id/textview_weight_label"
+            app:layout_constraintTop_toTopOf="@id/textview_food_calories"
+            tools:text="+0.2 kg" />
+
+        <LinearLayout
+            android:id="@+id/layout_nutrients"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:animateLayoutChanges="true"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/textview_food_calories"
+            app:layout_constraintBottom_toBottomOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/textview_protein"
+                    tools:text="Protein\n54.3 gm"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlPurple"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_carbs"
+                    tools:text="Carbs\n54.3 gm"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlGreen"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_fat"
+                    tools:text="Fat\n54.3 gm"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlRed"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_added_sugar"
+                    tools:text="Sugar\n5.3 gm"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlBlue"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/layout_nutrients_row2"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center">
+
+                <TextView
+                    android:id="@+id/textview_sat_fat"
+                    tools:text="Sat. Fat\n5.3 gm"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlRed"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_sodium"
+                    tools:text="Sodium\n200 mg"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlBlue"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_thc"
+                    tools:text="THC\n10 mg"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlPurple"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+
+                <TextView
+                    android:id="@+id/textview_alcohol"
+                    tools:text="Alcohol\n15 ml"
+                    android:textSize="13sp"
+                    android:layout_margin="4dp"
+                    android:textColor="?colorControlGreen"
+                    android:textAlignment="center"
+                    android:layout_weight="1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

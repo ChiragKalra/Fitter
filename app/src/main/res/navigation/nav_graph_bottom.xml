@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Destination order must mirror bottom_menu_items.xml: SmoothBottomBar navigates by positional
+  index, not by id lookup.
+-->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -16,8 +20,7 @@
         android:label="@string/journal"
         tools:layout="@layout/fragment_journal" />
     <fragment
-        android:id="@+id/friendsFragment"
-        android:name="com.bruhascended.fitapp.ui.friends.FriendsFragment"
-        android:label="@string/friends"
-        tools:layout="@layout/fragment_friends" />
+        android:id="@+id/coachFragment"
+        android:name="com.bruhascended.fitapp.ui.coach.CoachFragment"
+        android:label="@string/coach" />
 </navigation>

@@ -1,0 +1,14 @@
+{
+  "database": [
+    {
+      "instance": "fit-app-319912-default-rtdb",
+      "rules": "database.rules.dev.json"
+    }
+  ],
+  "emulators": {
+    "auth": { "host": "127.0.0.1", "port": 9099 },
+    "database": { "host": "127.0.0.1", "port": 9000 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
+  }
+}

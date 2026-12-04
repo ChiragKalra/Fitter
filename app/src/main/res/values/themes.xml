@@ -189,7 +189,7 @@
     <style name="DarkTheme.AlertDialog" parent="@style/ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorPrimary">@color/blue_700</item>
         <item name="colorOnSurface">@color/white_700</item>
-        <item name="android:background">@color/white_700</item>
+        <item name="android:background">@color/black_700</item>
     </style>
 
 
@@ -241,6 +241,11 @@
     <style name="Theme.Fitter.Settings" parent="AppTheme">
         <item name="preferenceTheme">@style/ThemeOverlay.Fitter.Preference</item>
         <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+
+    <!-- Overlay applied on top of the selected color theme in SettingsActivity -->
+    <style name="ThemeOverlay_Fitter_SettingsPrefs" parent="">
+        <item name="preferenceTheme">@style/ThemeOverlay.Fitter.Preference</item>
     </style>
 
     <style name="ThemeOverlay.Fitter.Preference" parent="PreferenceThemeOverlay.v14.Material">

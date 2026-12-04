@@ -68,6 +68,22 @@ interface ActivityEntryDao {
     @Query("SELECT * FROM activity_entry WHERE hcId LIKE :hcId LIMIT 1")
     fun findByHcId(hcId: String): ActivityEntry?
 
+    /** Start of the earliest row imported from Health Connect, or null if there is none. */
+    @Query("SELECT MIN(startTime) FROM activity_entry WHERE hcId IS NOT NULL")
+    fun earliestImportedStartSync(): Long?
+
     @Query("DELETE FROM activity_entry WHERE hcId LIKE :hcId")
     fun deleteByHcId(hcId: String)
+
+    /** Deletes rows imported from Health Connect that start at or after [from]. Manual rows stay. */
+    @Query("DELETE FROM activity_entry WHERE hcId IS NOT NULL AND startTime >= :from")
+    fun deleteImportedFromSync(from: Long)
+
+    /** Rows logged in Fitter (not imported from Health Connect) that start at or after [from]. */
+    @Query("SELECT * FROM activity_entry WHERE hcId IS NULL AND startTime >= :from ORDER BY startTime ASC")
+    fun loadManualFromSync(from: Long): List<ActivityEntry>
+
+    /** Every row logged in Fitter rather than imported from Health Connect. */
+    @Query("SELECT * FROM activity_entry WHERE hcId IS NULL ORDER BY startTime ASC")
+    fun loadManualSync(): List<ActivityEntry>
 }

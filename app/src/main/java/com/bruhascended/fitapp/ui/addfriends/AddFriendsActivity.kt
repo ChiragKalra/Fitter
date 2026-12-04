@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.ui.theme.Black700
 import com.bruhascended.fitapp.ui.theme.FitAppTheme
+import com.bruhascended.fitapp.ui.theme.ThemeManager
 
 
 class AddFriendsActivity : ComponentActivity() {
@@ -48,6 +49,9 @@ class AddFriendsActivity : ComponentActivity() {
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+        val _isDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        ThemeManager.applyTheme(this, _isDark)
+
 		super.onCreate(savedInstanceState)
 
 		requestHelper = RequestHelper(viewModel)

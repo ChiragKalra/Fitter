@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/dashboard_layout_settings_category">
+
+        <ListPreference
+            app:defaultValue="OCEAN"
+            app:entries="@array/theme_entries"
+            app:entryValues="@array/theme_values"
+            app:key="APP_COLOR_THEME"
+            app:summary="%s"
+            app:title="@string/settings_color_theme_title" />
+
+        <ListPreference
+            app:defaultValue="4x4"
+            app:entries="@array/dashboard_grid_size_entries"
+            app:entryValues="@array/dashboard_grid_size_values"
+            app:key="DASHBOARD_GRID_SIZE"
+            app:summary="%s"
+            app:title="@string/dashboard_grid_size_title" />
+
+        <ListPreference
+            app:defaultValue="INCHES"
+            app:entries="@array/body_measurement_unit_entries"
+            app:entryValues="@array/body_measurement_unit_values"
+            app:key="BODY_MEASUREMENT_UNIT"
+            app:summary="%s"
+            app:title="@string/settings_body_measurement_unit_title" />
+
+        <Preference
+            app:key="RESTORE_HIDDEN_WIDGETS"
+            app:title="@string/settings_restore_hidden_widgets_title"
+            app:summary="@string/settings_restore_hidden_widgets_summary" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

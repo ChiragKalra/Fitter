@@ -14,7 +14,11 @@ enum class NutrientType (
     Carbs(carbs),
     Fat(fat),
     Protein(protein),
-    AddedSugar(added_sugar);
+    AddedSugar(added_sugar),
+    SaturatedFat(saturated_fat),
+    Sodium(sodium),
+    Thc(thc),
+    Alcohol(alcohol);
 
     fun getString(context: Context) = context.getString(stringRes)
 }

@@ -23,4 +23,46 @@
         <item>4x6</item>
         <item>5x5</item>
     </string-array>
+
+    <string-array name="theme_entries">
+        <item>Ocean (default)</item>
+        <item>Emerald</item>
+        <item>Crimson</item>
+        <item>Violet</item>
+        <item>Amber</item>
+        <item>Rose</item>
+        <item>Teal</item>
+        <item>Indigo</item>
+        <item>Lime</item>
+        <item>Coral</item>
+        <item>Sapphire</item>
+        <item>Mint</item>
+        <item>Sunset</item>
+    </string-array>
+
+    <string-array name="theme_values">
+        <item>OCEAN</item>
+        <item>EMERALD</item>
+        <item>CRIMSON</item>
+        <item>VIOLET</item>
+        <item>AMBER</item>
+        <item>ROSE</item>
+        <item>TEAL</item>
+        <item>INDIGO</item>
+        <item>LIME</item>
+        <item>CORAL</item>
+        <item>SAPPHIRE</item>
+        <item>MINT</item>
+        <item>SUNSET</item>
+    </string-array>
+
+    <string-array name="body_measurement_unit_entries">
+        <item>Inches (in)</item>
+        <item>Centimeters (cm)</item>
+    </string-array>
+
+    <string-array name="body_measurement_unit_values">
+        <item>INCHES</item>
+        <item>CENTIMETERS</item>
+    </string-array>
 </resources>

@@ -20,6 +20,10 @@ interface DayEntryDao {
     @Query("DELETE FROM activity_day_entries")
     fun deleteAll()
 
+    /** Deletes the day aggregates of days starting at or after [from]. */
+    @Query("DELETE FROM activity_day_entries WHERE startTime >= :from")
+    fun deleteFromSync(from: Long)
+
     @Query("SELECT * FROM activity_day_entries WHERE startTime LIKE :time")
     fun findByStartTime (time: Long): DayEntry?
 

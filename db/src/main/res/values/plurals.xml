@@ -88,4 +88,5 @@
     <string name="distance_km_count">%1$s km</string>
     <string name="distance_mi_count">%1$s mi</string>
     <string name="steps_count">%1$s steps</string>
+    <string name="effort_count">Intensity %1$s/5</string>
 </resources>

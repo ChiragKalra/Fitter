@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- previewLayout, shown in the launcher's widget picker: a static mid-week illustration. Hardcoded
+     numbers are fine here and nowhere else; the picker cannot read the user's data. Layout weights
+     stand in for each bar's fraction of 0 → 2×. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_coach_bg"
+    android:orientation="vertical"
+    android:paddingLeft="12dp"
+    android:paddingTop="10dp"
+    android:paddingRight="12dp"
+    android:paddingBottom="10dp"
+    tools:ignore="HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/coach_widget_title"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="4 days left"
+            android:textColor="@color/coach_widget_on_surface_dim"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="Hypertrophy"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_coach_bar_track"
+            android:orientation="horizontal"
+            android:weightSum="1">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.35"
+                android:background="@drawable/widget_coach_bar_fill" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="84dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingLeft="8dp"
+            android:text="1h 25m / 2h"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="Zone 3+"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_coach_bar_track"
+            android:orientation="horizontal"
+            android:weightSum="1">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.58"
+                android:background="@drawable/widget_coach_bar_done" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="84dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingLeft="8dp"
+            android:text="1h 10m / 1h"
+            android:textColor="@color/coach_widget_counted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="76dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:text="Zone 2"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="12sp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_coach_bar_track"
+            android:orientation="horizontal"
+            android:weightSum="1">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0.26"
+                android:background="@drawable/widget_coach_bar_fill" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="84dp"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:paddingLeft="8dp"
+            android:text="2h 05m / 4h"
+            android:textColor="@color/coach_widget_on_surface"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+</LinearLayout>

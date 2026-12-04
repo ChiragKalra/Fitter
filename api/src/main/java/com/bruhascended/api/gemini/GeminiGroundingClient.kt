@@ -1,6 +1,7 @@
 package com.bruhascended.api.gemini
 
 import android.util.Base64
+import com.bruhascended.api.BuildConfig
 import okhttp3.MediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -19,24 +20,28 @@ import java.util.concurrent.TimeUnit
  */
 object GeminiGroundingClient {
 
-    private const val DEFAULT_MAX_RETRIES = 3
+    private const val DEFAULT_MAX_RETRIES = 0
     private const val INITIAL_RETRY_DELAY_MS = 1_000L
     private const val MAX_RETRY_DELAY_MS = 8_000L
 
     private val jsonType: MediaType? = MediaType.parse("application/json; charset=utf-8")
 
     private val http: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(60, TimeUnit.SECONDS)
-        .readTimeout(120, TimeUnit.SECONDS)
-        .writeTimeout(60, TimeUnit.SECONDS)
+        .connectTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .build()
 
     /** Model id for vision + tools; must match [Gemini models](https://ai.google.dev/gemini-api/docs/models). */
-    const val DEFAULT_GROUNDING_MODEL = "gemini-3-flash-preview"
+    const val DEFAULT_GROUNDING_MODEL = "gemini-3.5-flash"
 
     data class GenerateContentResult(
         val text: String,
         val thoughtSummaries: List<String>,
+        val inputTokens: Int? = null,
+        val outputTokens: Int? = null,
+        val isFallbackTriggered: Boolean = false,
     )
 
     /**
@@ -49,7 +54,7 @@ object GeminiGroundingClient {
         apiKey: String,
         model: String = DEFAULT_GROUNDING_MODEL,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray? = null,
         maxRetries: Int = DEFAULT_MAX_RETRIES,
     ): String {
         return generateContent(
@@ -67,7 +72,7 @@ object GeminiGroundingClient {
         apiKey: String,
         model: String = DEFAULT_GROUNDING_MODEL,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray? = null,
         includeThoughts: Boolean = true,
         onThoughtSummary: (String) -> Unit = {},
         onTextChunk: (String) -> Unit = {},
@@ -91,7 +96,7 @@ object GeminiGroundingClient {
         apiKey: String,
         model: String = DEFAULT_GROUNDING_MODEL,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray? = null,
         includeThoughts: Boolean = true,
         onThoughtSummary: (String) -> Unit = {},
         onTextChunk: (String) -> Unit = {},
@@ -115,7 +120,7 @@ object GeminiGroundingClient {
         apiKey: String,
         model: String = DEFAULT_GROUNDING_MODEL,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray? = null,
         maxRetries: Int = DEFAULT_MAX_RETRIES,
     ): String {
         return generateContent(
@@ -128,11 +133,65 @@ object GeminiGroundingClient {
         )
     }
 
+    @Throws(IOException::class)
+    fun generateTextWithoutGoogleSearch(
+        apiKey: String,
+        model: String = DEFAULT_GROUNDING_MODEL,
+        textPrompt: String,
+        maxRetries: Int = DEFAULT_MAX_RETRIES,
+    ): String {
+        return generateText(
+            apiKey = apiKey,
+            model = model,
+            textPrompt = textPrompt,
+            useGoogleSearch = false,
+            maxRetries = maxRetries,
+        )
+    }
+
+    private fun generateText(
+        apiKey: String,
+        model: String,
+        textPrompt: String,
+        useGoogleSearch: Boolean,
+        maxRetries: Int,
+    ): String {
+        val root = buildGenerateTextRequest(
+            textPrompt = textPrompt,
+            useGoogleSearch = useGoogleSearch,
+        )
+
+        val url =
+            "https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$apiKey"
+        val body = RequestBody.create(jsonType, root.toString())
+        val request = Request.Builder().url(url).post(body).build()
+
+        var attempt = 0
+        while (true) {
+            var retryDelayMs: Long? = null
+            http.newCall(request).execute().use { response ->
+                val respBody = response.body()?.string().orEmpty()
+                if (response.isSuccessful) {
+                    return extractTextFromGenerateContentJson(respBody)
+                }
+
+                val code = response.code()
+                if (shouldRetryHttpError(code, respBody) && attempt < maxRetries) {
+                    retryDelayMs = retryDelayMillis(response.header("Retry-After"), attempt)
+                } else {
+                    throw IOException("Gemini HTTP $code: $respBody")
+                }
+            }
+            Thread.sleep(retryDelayMs ?: 0L)
+            attempt++
+        }
+    }
+
     private fun generateContent(
         apiKey: String,
         model: String,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray?,
         useGoogleSearch: Boolean,
         maxRetries: Int,
     ): String {
@@ -158,7 +217,7 @@ object GeminiGroundingClient {
                 }
 
                 val code = response.code()
-                if (code == 429 && attempt < maxRetries) {
+                if (shouldRetryHttpError(code, respBody) && attempt < maxRetries) {
                     retryDelayMs = retryDelayMillis(response.header("Retry-After"), attempt)
                 } else {
                     throw IOException("Gemini HTTP $code: $respBody")
@@ -173,7 +232,7 @@ object GeminiGroundingClient {
         apiKey: String,
         model: String,
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray?,
         useGoogleSearch: Boolean,
         includeThoughts: Boolean,
         onThoughtSummary: (String) -> Unit,
@@ -206,7 +265,7 @@ object GeminiGroundingClient {
 
                 val respBody = response.body()?.string().orEmpty()
                 val code = response.code()
-                if (code == 429 && attempt < maxRetries) {
+                if (shouldRetryHttpError(code, respBody) && attempt < maxRetries) {
                     retryDelayMs = retryDelayMillis(response.header("Retry-After"), attempt)
                 } else {
                     throw IOException("Gemini HTTP $code: $respBody")
@@ -219,13 +278,14 @@ object GeminiGroundingClient {
 
     private fun buildGenerateContentRequest(
         textPrompt: String,
-        jpegBytes: ByteArray,
+        jpegBytes: ByteArray?,
         useGoogleSearch: Boolean,
         includeThoughts: Boolean,
     ): JSONObject {
-        val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
         val parts = JSONArray()
-            .put(
+        if (jpegBytes != null) {
+            val b64 = Base64.encodeToString(jpegBytes, Base64.NO_WRAP)
+            parts.put(
                 JSONObject().put(
                     "inline_data",
                     JSONObject()
@@ -233,7 +293,8 @@ object GeminiGroundingClient {
                         .put("data", b64)
                 )
             )
-            .put(JSONObject().put("text", textPrompt))
+        }
+        parts.put(JSONObject().put("text", textPrompt))
 
         val root = JSONObject()
             .put(
@@ -269,6 +330,35 @@ object GeminiGroundingClient {
         return root
     }
 
+    private fun buildGenerateTextRequest(
+        textPrompt: String,
+        useGoogleSearch: Boolean,
+    ): JSONObject {
+        val root = JSONObject()
+            .put(
+                "contents",
+                JSONArray().put(
+                    JSONObject()
+                        .put("role", "user")
+                        .put(
+                            "parts",
+                            JSONArray().put(JSONObject().put("text", textPrompt))
+                        )
+                )
+            )
+
+        if (useGoogleSearch) {
+            root.put(
+                "tools",
+                JSONArray().put(
+                    JSONObject().put("google_search", JSONObject())
+                )
+            )
+        }
+
+        return root
+    }
+
     private fun readStreamedGenerateContent(
         responseBody: okhttp3.ResponseBody,
         onThoughtSummary: (String) -> Unit,
@@ -277,6 +367,8 @@ object GeminiGroundingClient {
         val text = StringBuilder()
         val thoughts = mutableListOf<String>()
         val source = responseBody.source()
+        var inputTokens: Int? = null
+        var outputTokens: Int? = null
         while (true) {
             val line = source.readUtf8Line() ?: break
             if (!line.startsWith("data:")) continue
@@ -290,6 +382,12 @@ object GeminiGroundingClient {
                 if (blockReason.isNotEmpty()) {
                     throw IOException("Prompt blocked: $blockReason")
                 }
+            }
+
+            if (event.has("usageMetadata")) {
+                val usage = event.getJSONObject("usageMetadata")
+                inputTokens = usage.optInt("promptTokenCount").takeIf { it > 0 }
+                outputTokens = usage.optInt("candidatesTokenCount").takeIf { it > 0 }
             }
 
             forEachTextPart(event) { chunk, isThought ->
@@ -310,7 +408,12 @@ object GeminiGroundingClient {
         if (finalText.isEmpty()) {
             throw IOException("Gemini returned no text")
         }
-        return GenerateContentResult(finalText, thoughts)
+        return GenerateContentResult(
+            text = finalText,
+            thoughtSummaries = thoughts,
+            inputTokens = inputTokens,
+            outputTokens = outputTokens,
+        )
     }
 
     private fun retryDelayMillis(retryAfter: String?, attempt: Int): Long {
@@ -321,6 +424,15 @@ object GeminiGroundingClient {
             ?.let { return (it * 1_000L).coerceAtMost(MAX_RETRY_DELAY_MS) }
 
         return (INITIAL_RETRY_DELAY_MS shl attempt).coerceAtMost(MAX_RETRY_DELAY_MS)
+    }
+
+    private fun shouldRetryHttpError(code: Int, responseBody: String): Boolean {
+        if (code != 429) return false
+
+        val body = responseBody.lowercase()
+        return !body.contains("prepayment credits are depleted") &&
+            !body.contains("billing") &&
+            !body.contains("api key not valid")
     }
 
     private fun extractTextFromGenerateContentJson(json: String): String {

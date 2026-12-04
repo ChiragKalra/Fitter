@@ -1,11 +1,10 @@
 plugins {
     id 'com.android.library'
-    id 'kotlin-android'
-    id 'kotlin-kapt'
+    id 'com.android.legacy-kapt'
 }
 
 android {
-    compileSdkVersion 33
+    compileSdk 37
 
     defaultConfig {
         minSdkVersion 23
@@ -25,10 +24,6 @@ android {
     compileOptions {
         sourceCompatibility "1.8"
         targetCompatibility "1.8"
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8.toString()
     }
 
     buildFeatures {

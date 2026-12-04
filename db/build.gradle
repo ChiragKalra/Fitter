@@ -1,11 +1,10 @@
 plugins {
     id 'com.android.library'
-    id 'org.jetbrains.kotlin.android'
-    id 'org.jetbrains.kotlin.kapt'
+    id 'com.google.devtools.ksp'
 }
 
 android {
-    compileSdk 36
+    compileSdk 37
     namespace 'com.bruhascended.db'
 
     defaultConfig {
@@ -26,9 +25,11 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
+}
+
+// Keep Room generating Java (as it did under kapt); Room 2.7's KSP default is Kotlin codegen.
+ksp {
+    arg("room.generateKotlin", "false")
 }
 
 dependencies {
@@ -40,9 +41,12 @@ dependencies {
     api "androidx.room:room-runtime:$room_version"
     api "androidx.room:room-paging:$room_version"
     api "androidx.room:room-ktx:$room_version"
-    kapt "androidx.room:room-compiler:$room_version"
+    ksp "androidx.room:room-compiler:$room_version"
 
     testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.11.1'
+    testImplementation 'androidx.test:core-ktx:1.5.0'
+    testImplementation 'androidx.test.ext:junit-ktx:1.1.5'
 
     androidTestImplementation 'androidx.test:core:1.4.0'
     androidTestImplementation 'androidx.test.ext:truth:1.4.0'

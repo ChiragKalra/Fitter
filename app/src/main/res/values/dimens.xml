@@ -8,6 +8,9 @@
     <dimen name="footer_height">96dp</dimen>
     <dimen name="activity_details_height">36dp</dimen>
     <dimen name="nutrient_details_height">36dp</dimen>
+    <dimen name="nutrient_details_height_double">72dp</dimen>
+    <dimen name="day_nutrient_details_height">48dp</dimen>
+    <dimen name="day_nutrient_details_height_double">96dp</dimen>
     <dimen name="settings_card_inset_h">18dp</dimen>
     <dimen name="settings_card_radius">14dp</dimen>
 </resources>

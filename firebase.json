@@ -1,0 +1,72 @@
+{
+  "database": [
+    {
+      "instance": "fit-app-319912-default-rtdb",
+      "rules": "database.rules.json"
+    }
+  ],
+  "hosting": [
+    {
+      "site": "chalra-fitter",
+      "public": "web/public",
+      "cleanUrls": false,
+      "trailingSlash": false,
+      "ignore": [
+        "**/.*"
+      ],
+      "headers": [
+        {
+          "source": "**",
+          "headers": [
+            {
+              "key": "Strict-Transport-Security",
+              "value": "max-age=63072000; includeSubDomains; preload"
+            },
+            {
+              "key": "X-Content-Type-Options",
+              "value": "nosniff"
+            },
+            {
+              "key": "X-Frame-Options",
+              "value": "DENY"
+            },
+            {
+              "key": "Referrer-Policy",
+              "value": "strict-origin"
+            },
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow, noarchive, nosnippet"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "private, no-store, max-age=0"
+            }
+          ]
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "function": {
+            "functionId": "fitterWeb",
+            "region": "asia-south1"
+          }
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "source": "web/functions",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "test",
+        "*.log"
+      ],
+      "runtime": "nodejs22",
+      "codebase": "default"
+    }
+  ]
+}

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  SmoothBottomBar maps the positional index of each item to the destination at the same index in
+  nav_graph_bottom.xml, so these ids must match the nav destination ids AND stay in the same order.
+-->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/dashboardFragment"
@@ -9,7 +13,7 @@
         android:icon="@drawable/ic_journal"
         android:title="@string/journal" />
     <item
-        android:id="@+id/friendsFragment"
-        android:icon="@drawable/ic_friends"
-        android:title="@string/friends" />
+        android:id="@+id/coachFragment"
+        android:icon="@drawable/ic_coach"
+        android:title="@string/coach" />
 </menu>

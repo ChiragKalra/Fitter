@@ -17,7 +17,6 @@ import com.bruhascended.db.food.entities.Entry
 import com.bruhascended.db.food.entities.Food
 import com.bruhascended.db.food.entities.FoodEntry
 import com.bruhascended.db.food.entities.effectiveDisplayName
-import com.bruhascended.db.food.types.MealType
 import com.bruhascended.db.food.types.QuantityType
 import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.databinding.ActivityFoodDetailsBinding
@@ -26,10 +25,11 @@ import com.bruhascended.fitapp.ui.addFood.entities.MultiViewType
 import com.bruhascended.fitapp.ui.foodjournal.ActionDialogPresenter
 import com.bruhascended.fitapp.util.*
 import java.util.*
+import com.bruhascended.fitapp.ui.theme.ThemeManager
 
 const val DEFAULT_QUANTITY = 1.0
 
-class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
+class FoodDetailsActivity : AppCompatActivity() {
     private lateinit var binding: ActivityFoodDetailsBinding
     private lateinit var viewModel: SharedActivityViewModel
     private val viewsLIst = mutableListOf<TextView>()
@@ -39,6 +39,9 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
     private var mFoodEntry: FoodEntry? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val _isDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        ThemeManager.applyTheme(this, _isDark)
+
         super.onCreate(savedInstanceState)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_food_details)
         binding.appBarLayout.applyStatusBarMarginTop()
@@ -66,8 +69,8 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
         intentAction = itemIntent.action
 
         populateViewsList()
-        setUpMealDropDown()
-        setUpDatePickerDialog()
+        setUpDatePickerDropdown()
+        setUpTimePickerDialog()
         setUpQuantityTextChangeListeners()
         setUpAmountDropDownListener()
 
@@ -87,6 +90,10 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
                 else setCopyToNow(foodEntry)
             } else {
                 millis = savedInstanceState.getLong(TIME)
+                binding.content.datePicker.setText(getDateLabel(millis), false)
+                binding.content.timePicker.setText(
+                    DateTimePresenter(this@FoodDetailsActivity, millis).condensedTime
+                )
                 // sync foodQuantity with quantity text view
                 viewsLIst[1].text.toString().let {
                     if (it.isNotEmpty()) foodQuantity = it.toDouble()
@@ -110,15 +117,17 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
             viewsLIst[2].text = it.entry.quantityType.toString()
             foodQuantity = it.entry.quantity
         }
-        millis = Calendar.getInstance().apply {
-            set(Calendar.MILLISECOND, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.HOUR_OF_DAY, 0)
-        }.timeInMillis
+        millis = if (intentAction == ActionDialogPresenter.ACTION_EDIT_FOOD_ENTRY) {
+            foodEntry.entry.timeInMillis
+        } else {
+            Calendar.getInstance().apply {
+                set(Calendar.MILLISECOND, 0)
+                set(Calendar.SECOND, 0)
+            }.timeInMillis
+        }
         binding.content.apply {
-            datePicker.setText(DateTimePresenter(this@FoodDetailsActivity, millis).condensedDate)
-            mealType.setText(MealType.getCurrentMealType().getString(this@FoodDetailsActivity))
+            datePicker.setText(getDateLabel(millis), false)
+            timePicker.setText(DateTimePresenter(this@FoodDetailsActivity, millis).condensedTime)
         }
         viewModel.calculateNutrientData(this,
             foodQuantity, QuantityType.valueOf(viewsLIst[2].text.toString())
@@ -130,7 +139,7 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
             add(binding.content.foodName)       // 0
             add(binding.content.quantity)       // 1
             add(binding.content.amountDropdown) // 2
-            add(binding.content.mealType)       // 3
+            add(binding.content.timePicker)     // 3
         }
     }
 
@@ -143,13 +152,11 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
         millis = Calendar.getInstance().apply {
             set(Calendar.MILLISECOND, 0)
             set(Calendar.SECOND, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.HOUR_OF_DAY, 0)
         }.timeInMillis
         binding.content.apply {
             amountDropdown.setText(amountArray[0])
-            datePicker.setText(DateTimePresenter(this@FoodDetailsActivity, millis).condensedDate)
-            mealType.setText(MealType.getCurrentMealType().getString(this@FoodDetailsActivity))
+            datePicker.setText(getDateLabel(millis), false)
+            timePicker.setText(DateTimePresenter(this@FoodDetailsActivity, millis).condensedTime)
         }
         viewModel.calculateNutrientData(this,
             foodQuantity,
@@ -172,7 +179,6 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
             calories.toInt(),
             foodQuantity,
             QuantityType.valueOf(viewsLIst[2].text.toString()),
-            MealType.getEnum(viewsLIst[3].text.toString(), this),
             millis
         )
         if (intentAction == ActionDialogPresenter.ACTION_EDIT_FOOD_ENTRY && mFoodEntry != null) {
@@ -236,37 +242,119 @@ class FoodDetailsActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListe
         }
     }
 
-    private fun setUpMealDropDown() {
-        binding.content.mealType.setAdapter(CustomArrayAdapter(this,
-            R.layout.item_dropdown,
-            Array(MealType.values().size) {
-                MealType.values()[it].getString(this)
-            }
-        ))
-    }
-
-    private fun setUpDatePickerDialog() {
-        val cal = Calendar.getInstance()
-        val year = cal.get(Calendar.YEAR)
-        val month = cal.get(Calendar.MONTH)
-        val day = cal.get(Calendar.DAY_OF_MONTH)
-        binding.content.datePicker.setOnClickListener {
-            DatePickerDialog(this, this, year, month, day).show()
-        }
-    }
-
-    override fun onDateSet(view: DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.MILLISECOND, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MINUTE, 0)
+    private fun getDateLabel(millis: Long): String {
+        val target = Calendar.getInstance().apply {
+            timeInMillis = millis
             set(Calendar.HOUR_OF_DAY, 0)
-            set(year, month, dayOfMonth)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
-        millis = cal.timeInMillis
-        binding.content.datePicker.setText(
-            DateTimePresenter(this, millis).condensedDate
+        val today = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val yesterday = Calendar.getInstance().apply {
+            timeInMillis = today.timeInMillis
+            add(Calendar.DAY_OF_YEAR, -1)
+        }
+        val dayBefore = Calendar.getInstance().apply {
+            timeInMillis = today.timeInMillis
+            add(Calendar.DAY_OF_YEAR, -2)
+        }
+        return when (target.timeInMillis) {
+            today.timeInMillis -> getString(R.string.today)
+            yesterday.timeInMillis -> getString(R.string.yesterday)
+            dayBefore.timeInMillis -> getString(R.string.day_before_yesterday)
+            else -> DateTimePresenter(this, millis).condensedDate
+        }
+    }
+
+    private fun setUpDatePickerDropdown() {
+        val options = arrayOf(
+            getString(R.string.today),
+            getString(R.string.yesterday),
+            getString(R.string.day_before_yesterday),
+            getString(R.string.custom_historic_date)
         )
+        binding.content.datePicker.setAdapter(
+            CustomArrayAdapter(this, R.layout.item_dropdown, options)
+        )
+        binding.content.datePicker.setOnItemClickListener { _, _, position, _ ->
+            val selectedCal = Calendar.getInstance().apply { timeInMillis = millis }
+            val todayCal = Calendar.getInstance()
+            when (position) {
+                0 -> { // Today
+                    selectedCal.set(Calendar.YEAR, todayCal.get(Calendar.YEAR))
+                    selectedCal.set(Calendar.MONTH, todayCal.get(Calendar.MONTH))
+                    selectedCal.set(Calendar.DAY_OF_MONTH, todayCal.get(Calendar.DAY_OF_MONTH))
+                    millis = selectedCal.timeInMillis
+                    binding.content.datePicker.setText(getString(R.string.today), false)
+                }
+                1 -> { // Yesterday
+                    todayCal.add(Calendar.DAY_OF_YEAR, -1)
+                    selectedCal.set(Calendar.YEAR, todayCal.get(Calendar.YEAR))
+                    selectedCal.set(Calendar.MONTH, todayCal.get(Calendar.MONTH))
+                    selectedCal.set(Calendar.DAY_OF_MONTH, todayCal.get(Calendar.DAY_OF_MONTH))
+                    millis = selectedCal.timeInMillis
+                    binding.content.datePicker.setText(getString(R.string.yesterday), false)
+                }
+                2 -> { // Day before yesterday
+                    todayCal.add(Calendar.DAY_OF_YEAR, -2)
+                    selectedCal.set(Calendar.YEAR, todayCal.get(Calendar.YEAR))
+                    selectedCal.set(Calendar.MONTH, todayCal.get(Calendar.MONTH))
+                    selectedCal.set(Calendar.DAY_OF_MONTH, todayCal.get(Calendar.DAY_OF_MONTH))
+                    millis = selectedCal.timeInMillis
+                    binding.content.datePicker.setText(getString(R.string.day_before_yesterday), false)
+                }
+                3 -> { // Custom historic date
+                    val cal = Calendar.getInstance().apply { timeInMillis = millis }
+                    DatePickerDialog(
+                        this,
+                        { _, year, month, dayOfMonth ->
+                            val selected = Calendar.getInstance().apply {
+                                timeInMillis = millis
+                                set(Calendar.YEAR, year)
+                                set(Calendar.MONTH, month)
+                                set(Calendar.DAY_OF_MONTH, dayOfMonth)
+                            }
+                            millis = selected.timeInMillis
+                            binding.content.datePicker.setText(getDateLabel(millis), false)
+                        },
+                        cal.get(Calendar.YEAR),
+                        cal.get(Calendar.MONTH),
+                        cal.get(Calendar.DAY_OF_MONTH)
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun setUpTimePickerDialog() {
+        binding.content.timePicker.setOnClickListener {
+            val cal = Calendar.getInstance().apply { timeInMillis = millis }
+            android.app.TimePickerDialog(
+                this,
+                { _, hourOfDay, minute ->
+                    val selected = Calendar.getInstance().apply {
+                        timeInMillis = millis
+                        set(Calendar.HOUR_OF_DAY, hourOfDay)
+                        set(Calendar.MINUTE, minute)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }
+                    millis = selected.timeInMillis
+                    binding.content.timePicker.setText(
+                        DateTimePresenter(this, millis).condensedTime
+                    )
+                },
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE),
+                android.text.format.DateFormat.is24HourFormat(this)
+            ).show()
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {

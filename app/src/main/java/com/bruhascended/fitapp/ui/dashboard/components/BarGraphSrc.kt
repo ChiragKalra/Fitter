@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -29,6 +30,8 @@ fun BarGraph(data: List<BarGraphData>, context: Context, unit: String?, goal: Lo
     val maxValue = max(max(1f, data.maxOfOrNull { it.height } ?: 0f), goal.toFloat())
     val span = (maxValue - minValue).takeIf { it > 0.001f } ?: 1f
     val zeroLineColor = MaterialTheme.colors.onSurface.copy(alpha = 0.18f)
+    // Hoisted out of the draw scope: this was reallocated on every draw pass.
+    val goalPathEffect = remember { PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f) }
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
@@ -39,7 +42,6 @@ fun BarGraph(data: List<BarGraphData>, context: Context, unit: String?, goal: Lo
 
         val zeroY = yFor(0f)
         val goalY = yFor(goal.toFloat())
-        val pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
         drawLine(
             color = zeroLineColor,
             strokeWidth = 1f,
@@ -51,7 +53,7 @@ fun BarGraph(data: List<BarGraphData>, context: Context, unit: String?, goal: Lo
             strokeWidth = 1f,
             start = Offset(0f, goalY),
             end = Offset(size.width, goalY),
-            pathEffect = pathEffect,
+            pathEffect = goalPathEffect,
         )
 
         val slotWidth = size.width / data.size
@@ -67,18 +69,23 @@ fun BarGraph(data: List<BarGraphData>, context: Context, unit: String?, goal: Lo
         }
     }
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        data.forEach { item ->
-            Text(
-                text = item.x,
-                fontSize = 12.sp,
-                color = MaterialTheme.colors.onSurface,
-                modifier = Modifier.weight(1f),
-            )
+    // Dashboard graphs are built from getWeekTemplate(), which leaves every label empty — laying
+    // the row out anyway costs a full text-layout pass per bar for nothing. Trend charts do supply
+    // labels, so the row is skipped only when there is genuinely nothing to draw.
+    if (data.any { it.x.isNotEmpty() }) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            data.forEach { item ->
+                Text(
+                    text = item.x,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colors.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }

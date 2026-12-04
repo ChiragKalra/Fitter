@@ -1,12 +1,11 @@
 package com.bruhascended.db.food
 
 import androidx.room.TypeConverter
-import com.bruhascended.db.food.types.MealType
 import com.bruhascended.db.food.types.NutrientType
 import com.bruhascended.db.food.types.QuantityType
 import java.util.*
 
-internal class FoodEntryConverters {
+class FoodEntryConverters {
 
     @TypeConverter
     fun fromQuantityTypeMap (value: EnumMap<QuantityType, Double>) = value.toString()
@@ -43,11 +42,4 @@ internal class FoodEntryConverters {
 
     @TypeConverter
     fun fromQuantityType (value: QuantityType) = value.ordinal
-
-
-    @TypeConverter
-    fun toMealType (value: Int) = enumValues<MealType>()[value]
-
-    @TypeConverter
-    fun fromMealType (value: MealType) = value.ordinal
 }

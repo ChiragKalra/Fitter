@@ -15,8 +15,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -50,6 +55,8 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.runtime.key
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
@@ -67,12 +74,15 @@ import com.bruhascended.db.food.entities.Entry
 import com.bruhascended.db.weight.entities.WeightEntry
 import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.repository.PreferencesRepository
+import com.bruhascended.fitapp.ui.score.ScoreActivity
 import com.bruhascended.fitapp.ui.settings.SettingsActivity
 import com.bruhascended.fitapp.ui.theme.FitAppTheme
+import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.Date
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 class DashboardFragment : Fragment() {
     private val outerCircleDiameter = 200.dp
     private val viewModel: DashboardViewModel by viewModels()
@@ -101,6 +111,8 @@ class DashboardFragment : Fragment() {
                     val carbsWeekList by viewModel.carbsListData.collectAsState()
                     val fatWeekList by viewModel.fatListData.collectAsState()
                     val sugarWeekList by viewModel.sugarListData.collectAsState()
+                    val weeklyScoreList by viewModel.weeklyScoreListData.collectAsState()
+                    val weeklySubstanceEntries by viewModel.weeklySubstanceEntriesData.collectAsState()
 
                     var latestFoodLoggedAt by remember { mutableStateOf<Long?>(null) }
                     var latestWeightLoggedAt by remember { mutableStateOf<Long?>(null) }
@@ -209,29 +221,7 @@ class DashboardFragment : Fragment() {
                         derivedStateOf { draftOrder.filter { it !in dashConfig.hiddenIds } }
                     }
 
-                    val rows by remember {
-                        derivedStateOf {
-                            packIntoRows(
-                                sections = visibleSections,
-                                widthOf = { s ->
-                                    // Use committed widths for row packing — NOT draft widths.
-                                    // Draft width changes during resize would reflow rows,
-                                    // destroying the card composable and killing the gesture.
-                                    // Rows reflow on resize finish when dashConfig updates.
-                                    widthForGridSpan(
-                                        gridSpanForWidth(dashConfig.widthFor(s), gridColumns),
-                                        gridColumns,
-                                    )
-                                },
-                            )
-                        }
-                    }
 
-                    val rowKeys by remember {
-                        derivedStateOf {
-                            rows.map { row -> row.joinToString(",") { it.persistenceId } }
-                        }
-                    }
 
                     val listState = rememberLazyListState()
                     val listBottomPadding = dimensionResource(R.dimen.main_bottom_nav_height) + 160.dp
@@ -379,122 +369,206 @@ class DashboardFragment : Fragment() {
                                 )
                             }
 
-                            items(
-                                count = rows.size,
-                                key = { rowIndex -> rowKeys[rowIndex] },
-                            ) { rowIndex ->
-                                val rowSections = rows[rowIndex]
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .animateItemPlacement(
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                                stiffness = Spring.StiffnessMediumLow,
-                                            ),
-                                        ),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            item(key = "dashboard_widgets_flow") {
+                                BoxWithConstraints(
+                                    modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    rowSections.forEach { section ->
-                                        // Use draft values (updated live during resize) with spring animation
-                                        val liveWidth = draftWidths[section] ?: dashConfig.widthFor(section)
-                                        val targetWidth = widthForGridSpan(
-                                            gridSpanForWidth(liveWidth, gridColumns),
-                                            gridColumns,
-                                        )
-                                        val animatedWeight by animateFloatAsState(
-                                            targetValue = targetWidth,
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessMedium,
-                                            ),
-                                            label = "card_weight_${section.persistenceId}",
-                                        )
-                                        val liveHeight = draftHeightScales[section] ?: dashConfig.heightScaleFor(section)
-                                        val baseHeight = 180.dp
-                                        val targetHeightDp = baseHeight * DashboardUiConfig.clampHeightScale(liveHeight)
-                                        val heightDp by animateDpAsState(
-                                            targetValue = targetHeightDp,
-                                            animationSpec = spring(
-                                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                                stiffness = Spring.StiffnessMedium,
-                                            ),
-                                            label = "card_height_${section.persistenceId}",
-                                        )
+                                    // Subtract a small rounding buffer so DP→px conversion
+                                    // never pushes the total width past FlowRow's constraint.
+                                    val totalWidth = maxWidth - 1.dp
+                                    val gap = 10.dp
+                                    val columns = gridColumns
 
-                                        DashboardWidgetCard(
-                                            section = section,
-                                            isBeingDragged = dragState.draggedSection == section,
-                                            selected = selectedSection == section,
-                                            committedWidthFraction = targetWidth,
-                                            committedHeightScale = liveHeight,
-                                            gridColumns = gridColumns,
-                                            heightUnits = dashConfig.gridSize.heightUnits,
-                                            heightDp = heightDp,
-                                            cardBounds = cardBounds,
-                                            onClick = {
-                                                if (selectedSection == section) {
-                                                    selectedSection = null
-                                                } else if (selectedSection != null) {
-                                                    selectedSection = section
-                                                } else {
-                                                    dashboardMetricFor(section)?.let { metric ->
-                                                        startActivity(DashboardTrendActivity.intent(context, metric))
-                                                    }
-                                                }
-                                            },
-                                            onLongPress = {
-                                                val bounds = cardBounds[section] ?: return@DashboardWidgetCard
-                                                selectedSection = null
-                                                dragState.startLift(
-                                                    section,
-                                                    Offset(bounds.center.x, bounds.center.y),
-                                                    bounds.top,
-                                                    Offset(bounds.width / 2f, bounds.height / 2f),
-                                                    bounds.width,
-                                                    bounds.height,
-                                                )
-                                                dragState.beginDrag()
-                                            },
-                                            onLiveResize = { w, h ->
-                                                // Update draft maps during drag → recomposition with animated sizes
-                                                draftWidths[section] = w
-                                                draftHeightScales[section] = h
-                                            },
-                                            onShapeChangeFinished = { snappedWidth, snappedHeight ->
-                                                if (snappedWidth >= DashboardUiConfig.MAX_CARD_WIDTH_FRACTION) {
-                                                    draftWidths.remove(section)
-                                                } else {
-                                                    draftWidths[section] = snappedWidth
-                                                }
-                                                if (snappedHeight == DashboardUiConfig.DEFAULT_CARD_HEIGHT_SCALE) {
-                                                    draftHeightScales.remove(section)
-                                                } else {
-                                                    draftHeightScales[section] = snappedHeight
-                                                }
-                                                viewModel.saveDashboardCardShape(section, snappedWidth, snappedHeight)
-                                            },
-                                            modifier = Modifier.weight(animatedWeight),
-                                        ) {
-                                            SectionContent(
-                                                section = section,
-                                                outerCircleDiameter = outerCircleDiameter,
-                                                todayActivityData = todayActivityData,
-                                                todayNutrientData = todayNutrientData,
-                                                activityGoals = activityGoals,
-                                                nutrientGoals = nutrientGoals,
-                                                stepsList = stepsList,
-                                                energyExpList = energyExpList,
-                                                activeEnergyWeekList = activeEnergyWeekList,
-                                                calorieBalanceWeekList = calorieBalanceWeekList,
-                                                weightDeltaWeekList = weightDeltaWeekList,
-                                                projectedWeightWeekList = projectedWeightWeekList,
-                                                proteinWeekList = proteinWeekList,
-                                                carbsWeekList = carbsWeekList,
-                                                fatWeekList = fatWeekList,
-                                                sugarWeekList = sugarWeekList,
-                                                context = context,
+                                    FlowRow(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(gap),
+                                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                                        maxItemsInEachRow = columns
+                                    ) {
+                                        visibleSections.forEach { section ->
+                                            key(section.persistenceId) {
+                                                // ── width animation ──
+                                            // During live resize the raw fraction feeds straight
+                                            // into the animatable target, so the card follows the
+                                            // finger smoothly.  On release, the snapped grid
+                                            // value is written back and the spring animates the
+                                            // card to the nearest grid line.
+                                            val liveWidth = draftWidths[section]
+                                                ?: dashConfig.widthFor(section)
+                                            val snappedTarget = widthForGridSpan(
+                                                gridSpanForWidth(liveWidth, gridColumns),
+                                                gridColumns,
                                             )
+
+                                            // Use Animatable for visible spring physics.
+                                            // Whether resizing or not, the width always
+                                            // springs to its grid-snapped target. During
+                                            // resize, the target jumps at grid boundaries
+                                            // and the spring overshoots → physical snap feel.
+                                            val widthAnim = remember {
+                                                androidx.compose.animation.core.Animatable(
+                                                    snappedTarget
+                                                )
+                                            }
+
+                                            LaunchedEffect(snappedTarget) {
+                                                widthAnim.animateTo(
+                                                    snappedTarget,
+                                                    animationSpec = spring(
+                                                        dampingRatio = 0.6f,
+                                                        stiffness = 450f,
+                                                    ),
+                                                )
+                                            }
+
+                                            val fraction = widthAnim.value
+                                            val cardWidthDp =
+                                                (totalWidth + gap) * fraction - gap
+
+                                            val baseHeight = 180.dp
+                                            val heightDp = baseHeight // uniform height
+
+                                            // ── position animation ──
+                                            // Track each card's layout position. When FlowRow
+                                            // repositions a card (wrap/unwrap/reorder), we set
+                                            // a graphicsLayer offset from old→new and spring it
+                                            // back to zero so the card appears to fly smoothly.
+                                            var layoutPos by remember {
+                                                mutableStateOf(Offset.Zero)
+                                            }
+                                            var prevLayoutPos by remember {
+                                                mutableStateOf(Offset.Zero)
+                                            }
+                                            var hasBeenPlaced by remember { mutableStateOf(false) }
+                                            val scope = rememberCoroutineScope()
+                                            val offsetX = remember {
+                                                androidx.compose.animation.core.Animatable(0f)
+                                            }
+                                            val offsetY = remember {
+                                                androidx.compose.animation.core.Animatable(0f)
+                                            }
+
+                                            DashboardWidgetCard(
+                                                section = section,
+                                                isBeingDragged = dragState.draggedSection == section,
+                                                selected = selectedSection == section,
+                                                committedWidthFraction = snappedTarget,
+                                                committedHeightScale = 1f,
+                                                gridColumns = gridColumns,
+                                                heightUnits = dashConfig.gridSize.heightUnits,
+                                                heightDp = heightDp,
+                                                cardBounds = cardBounds,
+                                                onClick = {
+                                                    if (selectedSection == section) {
+                                                        selectedSection = null
+                                                    } else if (selectedSection != null) {
+                                                        selectedSection = section
+                                                    } else if (section.usesDailyScoreData) {
+                                                        startActivity(Intent(context, ScoreActivity::class.java))
+                                                    } else {
+                                                        dashboardMetricFor(section)?.let { metric ->
+                                                            startActivity(DashboardTrendActivity.intent(context, metric))
+                                                        }
+                                                    }
+                                                },
+                                                onLongPress = {
+                                                    val bounds = cardBounds[section] ?: return@DashboardWidgetCard
+                                                    selectedSection = null
+                                                    dragState.startLift(
+                                                        section,
+                                                        Offset(bounds.center.x, bounds.center.y),
+                                                        bounds.top,
+                                                        Offset(bounds.width / 2f, bounds.height / 2f),
+                                                        bounds.width,
+                                                        bounds.height,
+                                                    )
+                                                    dragState.beginDrag()
+                                                },
+                                                onLiveResize = { w, h ->
+                                                    draftWidths[section] = w
+                                                    draftHeightScales[section] = h
+                                                },
+                                                onShapeChangeFinished = { snappedWidth, snappedHeight ->
+                                                    if (snappedWidth >= DashboardUiConfig.MAX_CARD_WIDTH_FRACTION) {
+                                                        draftWidths.remove(section)
+                                                    } else {
+                                                        draftWidths[section] = snappedWidth
+                                                    }
+                                                    if (snappedHeight == DashboardUiConfig.DEFAULT_CARD_HEIGHT_SCALE) {
+                                                        draftHeightScales.remove(section)
+                                                    } else {
+                                                        draftHeightScales[section] = snappedHeight
+                                                    }
+                                                    viewModel.saveDashboardCardShape(section, snappedWidth, snappedHeight)
+                                                },
+                                                modifier = Modifier
+                                                    .width(cardWidthDp)
+                                                    .onGloballyPositioned { coords ->
+                                                        // Skip during drag
+                                                        if (dragState.isDragging) return@onGloballyPositioned
+                                                        val newPos = coords.positionInParent()
+                                                        if (!hasBeenPlaced) {
+                                                            hasBeenPlaced = true
+                                                            layoutPos = newPos
+                                                            prevLayoutPos = newPos
+                                                        } else if (newPos != layoutPos) {
+                                                            prevLayoutPos = layoutPos
+                                                            layoutPos = newPos
+                                                            // Card moved — spring from old to new
+                                                            val dx = prevLayoutPos.x - newPos.x
+                                                            val dy = prevLayoutPos.y - newPos.y
+                                                            if (kotlin.math.abs(dx) > 2f || kotlin.math.abs(dy) > 2f) {
+                                                                scope.launch {
+                                                                    offsetX.snapTo(dx)
+                                                                    offsetX.animateTo(
+                                                                        0f,
+                                                                        animationSpec = spring(
+                                                                            dampingRatio = 0.7f,
+                                                                            stiffness = 500f,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                                scope.launch {
+                                                                    offsetY.snapTo(dy)
+                                                                    offsetY.animateTo(
+                                                                        0f,
+                                                                        animationSpec = spring(
+                                                                            dampingRatio = 0.7f,
+                                                                            stiffness = 500f,
+                                                                        ),
+                                                                    )
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                    .graphicsLayer {
+                                                        translationX = offsetX.value
+                                                        translationY = offsetY.value
+                                                    },
+                                            ) {
+                                                SectionContent(
+                                                    section = section,
+                                                    outerCircleDiameter = outerCircleDiameter,
+                                                    todayActivityData = todayActivityData,
+                                                    todayNutrientData = todayNutrientData,
+                                                    activityGoals = activityGoals,
+                                                    nutrientGoals = nutrientGoals,
+                                                    stepsList = stepsList,
+                                                    energyExpList = energyExpList,
+                                                    activeEnergyWeekList = activeEnergyWeekList,
+                                                    calorieBalanceWeekList = calorieBalanceWeekList,
+                                                    weightDeltaWeekList = weightDeltaWeekList,
+                                                    projectedWeightWeekList = projectedWeightWeekList,
+                                                    proteinWeekList = proteinWeekList,
+                                                    carbsWeekList = carbsWeekList,
+                                                    fatWeekList = fatWeekList,
+                                                    sugarWeekList = sugarWeekList,
+                                                    weeklyScoreList = weeklyScoreList,
+                                                    substanceWeekEntries = weeklySubstanceEntries,
+                                                    context = context,
+                                                )
+                                            }
+                                            }
                                         }
                                     }
                                 }
@@ -537,6 +611,8 @@ class DashboardFragment : Fragment() {
                                     carbsWeekList = carbsWeekList,
                                     fatWeekList = fatWeekList,
                                     sugarWeekList = sugarWeekList,
+                                    weeklyScoreList = weeklyScoreList,
+                                    substanceWeekEntries = weeklySubstanceEntries,
                                     context = context,
                                 )
                             }

@@ -14,7 +14,13 @@ enum class DashboardTrendMetric(
     PROTEIN("protein", "Protein", "g"),
     CARBS("carbs", "Carbs", "g"),
     FAT("fat", "Fat", "g"),
-    ADDED_SUGAR("added_sugar", "Added sugar", "g");
+    ADDED_SUGAR("added_sugar", "Added sugar", "g"),
+    DAILY_SCORE("daily_score", "Daily Score", "pts"),
+    SCORE_FITNESS("score_fitness", "Fitness score", "pts"),
+    SCORE_DIET("score_diet", "Diet score", "pts"),
+    SCORE_PRODUCTIVITY("score_productivity", "Productivity score", "pts"),
+    SCORE_PASSION("score_passion", "Passion score", "pts"),
+    SCORE_WELLNESS("score_wellness", "Wellness score", "pts");
 
     companion object {
         fun fromId(id: String?): DashboardTrendMetric =
@@ -34,5 +40,21 @@ fun DashboardSection.trendMetric(): DashboardTrendMetric? =
         DashboardSection.NUTRIENT_CARBS -> DashboardTrendMetric.CARBS
         DashboardSection.NUTRIENT_FAT -> DashboardTrendMetric.FAT
         DashboardSection.NUTRIENT_ADDED_SUGAR -> DashboardTrendMetric.ADDED_SUGAR
+        DashboardSection.WEEKLY_SCORE -> DashboardTrendMetric.DAILY_SCORE
+        DashboardSection.SCORE_FITNESS_TODAY,
+        DashboardSection.SCORE_FITNESS_WEEK,
+            -> DashboardTrendMetric.SCORE_FITNESS
+        DashboardSection.SCORE_DIET_TODAY,
+        DashboardSection.SCORE_DIET_WEEK,
+            -> DashboardTrendMetric.SCORE_DIET
+        DashboardSection.SCORE_PRODUCTIVITY_TODAY,
+        DashboardSection.SCORE_PRODUCTIVITY_WEEK,
+            -> DashboardTrendMetric.SCORE_PRODUCTIVITY
+        DashboardSection.SCORE_PASSION_TODAY,
+        DashboardSection.SCORE_PASSION_WEEK,
+            -> DashboardTrendMetric.SCORE_PASSION
+        DashboardSection.SCORE_WELLNESS_TODAY,
+        DashboardSection.SCORE_WELLNESS_WEEK,
+            -> DashboardTrendMetric.SCORE_WELLNESS
         else -> null
     }

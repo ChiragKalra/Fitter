@@ -23,6 +23,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textSize="16sp"
+            android:textColor="?android:attr/textColorPrimary"
             tools:text="Walking" />
     </LinearLayout>
 </layout>

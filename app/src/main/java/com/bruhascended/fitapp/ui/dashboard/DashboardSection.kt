@@ -5,9 +5,25 @@ import com.bruhascended.db.R as DbR
 import com.bruhascended.fitapp.R
 
 /** Home dashboard blocks that can be reordered, hidden, or shown. */
-enum class DashboardSection(val persistenceId: String, @StringRes val titleRes: Int) {
+enum class DashboardSection(
+    val persistenceId: String,
+    @StringRes val titleRes: Int,
+    val usesDailyScoreData: Boolean = false,
+) {
     SUMMARY_RING("summary_ring", R.string.dashboard_section_summary_ring),
     TODAY_STATS("today_stats", R.string.dashboard_section_today_stats),
+    SUBSTANCE_USAGE("substance_usage", R.string.dashboard_section_substance_usage),
+    WEEKLY_SCORE("weekly_score", R.string.dashboard_section_weekly_score, usesDailyScoreData = true),
+    SCORE_FITNESS_TODAY("score_fitness_today", R.string.dashboard_section_score_fitness_today, usesDailyScoreData = true),
+    SCORE_DIET_TODAY("score_diet_today", R.string.dashboard_section_score_diet_today, usesDailyScoreData = true),
+    SCORE_PRODUCTIVITY_TODAY("score_productivity_today", R.string.dashboard_section_score_productivity_today, usesDailyScoreData = true),
+    SCORE_PASSION_TODAY("score_passion_today", R.string.dashboard_section_score_passion_today, usesDailyScoreData = true),
+    SCORE_WELLNESS_TODAY("score_wellness_today", R.string.dashboard_section_score_wellness_today, usesDailyScoreData = true),
+    SCORE_FITNESS_WEEK("score_fitness_week", R.string.dashboard_section_score_fitness_week, usesDailyScoreData = true),
+    SCORE_DIET_WEEK("score_diet_week", R.string.dashboard_section_score_diet_week, usesDailyScoreData = true),
+    SCORE_PRODUCTIVITY_WEEK("score_productivity_week", R.string.dashboard_section_score_productivity_week, usesDailyScoreData = true),
+    SCORE_PASSION_WEEK("score_passion_week", R.string.dashboard_section_score_passion_week, usesDailyScoreData = true),
+    SCORE_WELLNESS_WEEK("score_wellness_week", R.string.dashboard_section_score_wellness_week, usesDailyScoreData = true),
     STEPS_WEEK("steps_week", R.string.dashboard_section_steps_week),
     ENERGY_WEEK("energy_week", R.string.dashboard_section_energy_week),
     ACTIVE_ENERGY("active_energy", R.string.dashboard_section_active_energy),
@@ -26,6 +42,9 @@ enum class DashboardSection(val persistenceId: String, @StringRes val titleRes: 
         /** Default order matches the historical layout before customization. */
         val defaultOrdered: List<DashboardSection>
             get() = entries.toList()
+
+        val dailyScoreSections: List<DashboardSection>
+            get() = entries.filter { it.usesDailyScoreData }
 
         fun parseOrder(raw: String?): List<DashboardSection> {
             if (raw.isNullOrBlank()) return defaultOrdered
@@ -117,14 +136,7 @@ data class DashboardUiConfig(
     fun widthFor(section: DashboardSection): Float =
         clampWidthFraction(widthFractions[section] ?: DEFAULT_CARD_WIDTH_FRACTION)
 
-    fun heightScaleFor(section: DashboardSection): Float {
-        val defaultScale = when (section) {
-            DashboardSection.SUMMARY_RING -> 1.25f
-            DashboardSection.TODAY_STATS, DashboardSection.NUTRIENTS -> 0.75f
-            else -> DEFAULT_CARD_HEIGHT_SCALE
-        }
-        return clampHeightScale(heightScales[section] ?: defaultScale)
-    }
+    fun heightScaleFor(section: DashboardSection): Float = DEFAULT_CARD_HEIGHT_SCALE
 
     companion object {
         const val MIN_CARD_WIDTH_FRACTION = 0.2f

@@ -112,12 +112,12 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/meal_type_layout"
+                android:id="@+id/time_picker_layout"
                 style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:hint="@string/meal_hint"
+                android:hint="Time"
                 app:boxStrokeWidth="2dp"
                 app:layout_constraintBottom_toBottomOf="@+id/date_picker_layout"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -125,7 +125,7 @@
                 app:layout_constraintStart_toEndOf="@+id/date_picker_layout">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/meal_type"
+                    android:id="@+id/time_picker"
                     android:layout_width="match_parent"
                     android:layout_height="60dp"
                     android:inputType="none"

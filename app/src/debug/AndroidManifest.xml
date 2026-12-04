@@ -2,9 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
+        <!-- Started from `adb shell am start`. DUMP is held by the shell but can't be granted to
+             other apps, so no installed app can trigger a Health Connect dump. -->
         <activity
             android:name="com.bruhascended.fitapp.debug.HealthConnectJsonDumpActivity"
             android:exported="true"
+            android:permission="android.permission.DUMP"
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:theme="@style/AppTheme"

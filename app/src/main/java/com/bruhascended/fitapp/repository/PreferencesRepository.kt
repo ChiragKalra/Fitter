@@ -26,6 +26,8 @@ class PreferencesRepository(
     companion object {
         private const val USER_PREFERENCES_NAME = "user_preferences"
         const val TAG = "UserPreferencesRepo"
+        const val UNIT_INCHES = "INCHES"
+        const val UNIT_CENTIMETERS = "CENTIMETERS"
     }
 
     data class NutritionPreferences(
@@ -113,6 +115,14 @@ class PreferencesRepository(
                     order.joinToString(",") { it.persistenceId }
                 prefs[PreferencesKeys.DASHBOARD_SECTION_HIDDEN] =
                     hiddenIds.joinToString(",") { it.persistenceId }
+            }
+        }
+    }
+
+    fun restoreHiddenWidgets() {
+        runBlocking {
+            dataStore.edit { prefs ->
+                prefs.remove(PreferencesKeys.DASHBOARD_SECTION_HIDDEN)
             }
         }
     }
@@ -212,46 +222,48 @@ class PreferencesRepository(
             )
         }
 
-    val activityGoalsFlow: ActivityPreferences = runBlocking {
-        dataStore.data
-            .catch { exception ->
-                // dataStore.data throws an IOException when an error is encountered when reading data
-                if (exception is IOException) {
-                    Log.e(TAG, "Error reading preferences.", exception)
-                    emit(emptyPreferences())
-                } else {
-                    throw exception
-                }
-            }.map { preferences ->
-                ActivityPreferences(
-                    preferences[PreferencesKeys.GOAL_CALORIE_BURN] ?: 3000L,
-                    preferences[PreferencesKeys.GOAL_DISTANCE] ?: 1000L,
-                    preferences[PreferencesKeys.GOAL_STEPS] ?: 5000L,
-                    preferences[PreferencesKeys.GOAL_DURATION] ?: 60L * 60L * 1000L,
-                )
-            }.first()
-    }
+    val activityGoalsFlow: ActivityPreferences
+        get() = runBlocking {
+            dataStore.data
+                .catch { exception ->
+                    // dataStore.data throws an IOException when an error is encountered when reading data
+                    if (exception is IOException) {
+                        Log.e(TAG, "Error reading preferences.", exception)
+                        emit(emptyPreferences())
+                    } else {
+                        throw exception
+                    }
+                }.map { preferences ->
+                    ActivityPreferences(
+                        preferences[PreferencesKeys.GOAL_CALORIE_BURN] ?: 3000L,
+                        preferences[PreferencesKeys.GOAL_DISTANCE] ?: 1000L,
+                        preferences[PreferencesKeys.GOAL_STEPS] ?: 5000L,
+                        preferences[PreferencesKeys.GOAL_DURATION] ?: 60L * 60L * 1000L,
+                    )
+                }.first()
+        }
 
-    val nutritionGoalsFlow: NutritionPreferences = runBlocking {
-        dataStore.data
-            .catch { exception ->
-                // dataStore.data throws an IOException when an error is encountered when reading data
-                if (exception is IOException) {
-                    Log.e(TAG, "Error reading preferences.", exception)
-                    emit(emptyPreferences())
-                } else {
-                    throw exception
-                }
-            }.map { preferences ->
-                NutritionPreferences(
-                    preferences[PreferencesKeys.GOAL_CALORIE_CONSUMPTION] ?: 2600L,
-                    preferences[PreferencesKeys.GOAL_PROTEIN] ?: 60L,
-                    preferences[PreferencesKeys.GOAL_FAT] ?: 60L,
-                    preferences[PreferencesKeys.GOAL_CARBS] ?: 250L,
-                    preferences[PreferencesKeys.GOAL_ADDED_SUGAR] ?: 50L,
-                )
-            }.first()
-    }
+    val nutritionGoalsFlow: NutritionPreferences
+        get() = runBlocking {
+            dataStore.data
+                .catch { exception ->
+                    // dataStore.data throws an IOException when an error is encountered when reading data
+                    if (exception is IOException) {
+                        Log.e(TAG, "Error reading preferences.", exception)
+                        emit(emptyPreferences())
+                    } else {
+                        throw exception
+                    }
+                }.map { preferences ->
+                    NutritionPreferences(
+                        preferences[PreferencesKeys.GOAL_CALORIE_CONSUMPTION] ?: 2600L,
+                        preferences[PreferencesKeys.GOAL_PROTEIN] ?: 60L,
+                        preferences[PreferencesKeys.GOAL_FAT] ?: 60L,
+                        preferences[PreferencesKeys.GOAL_CARBS] ?: 250L,
+                        preferences[PreferencesKeys.GOAL_ADDED_SUGAR] ?: 50L,
+                    )
+                }.first()
+        }
 
 
     fun <T> updatePreference(key: Preferences.Key<T>, value: T) {
@@ -270,8 +282,9 @@ class PreferencesRepository(
         }
     }
 
-    fun <T> getPreference(key: Preferences.Key<T>) = runBlocking {
-        dataStore.data.first().asMap()[key]
+    fun <T> getPreference(key: Preferences.Key<T>): T? = runBlocking {
+        @Suppress("UNCHECKED_CAST")
+        dataStore.data.first().asMap()[key] as T?
     }
 
     /**
@@ -284,6 +297,15 @@ class PreferencesRepository(
         if (existing != null) return existing
         val generated = UUID.randomUUID().toString()
         dataStore.edit { it[PreferencesKeys.HC_NUTRITION_EXPORT_CLIENT_SALT] = generated }
+        return generated
+    }
+
+    suspend fun getOrCreateActivityExportClientSalt(): String {
+        val prefs = dataStore.data.first()
+        val existing = prefs[PreferencesKeys.HC_ACTIVITY_EXPORT_CLIENT_SALT]?.takeIf { it.isNotBlank() }
+        if (existing != null) return existing
+        val generated = UUID.randomUUID().toString()
+        dataStore.edit { it[PreferencesKeys.HC_ACTIVITY_EXPORT_CLIENT_SALT] = generated }
         return generated
     }
 
@@ -329,6 +351,36 @@ class PreferencesRepository(
                 DefaultMealReminders.SNACK_MINUTES.toLong(),
             ),
         )
+    }
+
+    fun getTrendRange(metricId: String): String? {
+        val key = stringPreferencesKey("trend_range_$metricId")
+        return getPreference(key)
+    }
+
+    fun updateTrendRange(metricId: String, rangeName: String) {
+        val key = stringPreferencesKey("trend_range_$metricId")
+        updatePreference(key, rangeName)
+    }
+
+    val bodyMeasurementUnitFlow: Flow<String> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            preferences[PreferencesKeys.BODY_MEASUREMENT_UNIT] ?: UNIT_INCHES
+        }
+
+    fun readBodyMeasurementUnit(): String {
+        return getPreference(PreferencesKeys.BODY_MEASUREMENT_UNIT) ?: UNIT_INCHES
+    }
+
+    fun updateBodyMeasurementUnit(unit: String) {
+        updatePreference(PreferencesKeys.BODY_MEASUREMENT_UNIT, unit)
     }
 
 }

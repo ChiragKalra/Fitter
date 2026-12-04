@@ -14,14 +14,17 @@ val White700 = Color(0xFFF3F3F3)
 val White500 = Color(0xFFCDCDCD)
 val White200 = Color(0xFFAEAEAE)
 
-val Purple700 = Color(0xFF8132B3)
-val Purple500 = Color(0xFF8B00EE)
-val Purple200 = Color(0xFFBB86FC)
+val Purple700 = Color(0xFFD92D8A)
+val Purple500 = Color(0xFFFF4FB8)
+val Purple200 = Color(0xFFFF9AD5)
 
-val Blue700 = Color(0xFF1459CC)
-val Blue500 = Color(0xFF4285F4)
-val Blue200 = Color(0xFF9BB4DD)
-val Blue100 = Color(0xFF84FFFF)
+val Blue700 = Color(0xFF00A7C7)
+val Blue500 = Color(0xFF00D5FF)
+val Blue200 = Color(0xFF7CEEFF)
+val Blue100 = Color(0xFFB9F8FF)
+
+val Cyan500 = Blue500
+val Pink500 = Purple500
 
 val Red700 = Color(0xFF9E4141)
 val Red500 = Color(0xFFFF4444)
@@ -33,4 +36,3 @@ val Green200 = Color(0xFF8DCA8D)
 
 val Yellow700 = Color(0xFFD1D100)
 val Yellow500 = Color(0xFFCDDC39)
-

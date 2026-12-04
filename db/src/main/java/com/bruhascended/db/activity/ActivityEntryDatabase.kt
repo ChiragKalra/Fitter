@@ -18,7 +18,7 @@ import java.util.*
         ActivityEntry::class,
         DayEntry::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(
@@ -101,6 +101,11 @@ abstract class ActivityEntryDatabase : RoomDatabase() {
         val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 // Re-align Room identity hash with current entities (no column changes).
+            }
+        }
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE activity_entry ADD COLUMN intensity INTEGER DEFAULT NULL")
             }
         }
     }

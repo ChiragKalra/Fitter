@@ -10,6 +10,7 @@ import com.bruhascended.db.food.entities.Entry
 import com.bruhascended.db.food.types.NutrientType
 import com.bruhascended.db.weight.entities.WeightEntry
 import com.bruhascended.fitapp.repository.ActivityEntryRepository
+import com.bruhascended.fitapp.repository.DailyScoreRepository
 import com.bruhascended.fitapp.repository.FoodEntryRepository
 import com.bruhascended.fitapp.repository.PreferencesRepository
 import com.bruhascended.fitapp.repository.WeightEntryRepository
@@ -43,6 +44,7 @@ class DashboardViewModel(mApp: Application) : AndroidViewModel(mApp) {
     private val foodEntryRepository by FoodEntryRepository.Delegate(mApp)
     private val activityEntryRepository by ActivityEntryRepository.Delegate(mApp)
     private val weightEntryRepository by WeightEntryRepository.Delegate(mApp)
+    private val dailyScoreRepository by DailyScoreRepository.Delegate(mApp)
     var defaultNutrientData = com.bruhascended.db.food.entities.DayEntry(0L)
     var activityData: LiveData<List<DayEntry>>? = null
     var activityEntries: LiveData<List<ActivityEntry>>? = null
@@ -96,8 +98,8 @@ class DashboardViewModel(mApp: Application) : AndroidViewModel(mApp) {
             computeCalorieBalance(foodDays, activityDays)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val weightDeltaListData = weightEntryRepository.loadEntriesRangeFlow(startDate, endDate)
-        .map { entries -> computeWeightDelta(entries) }
+    val weightDeltaListData = weightEntryRepository.loadAllFlow()
+        .map { entries -> computeWeightDelta(entries, startDate.time) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val projectedWeightListData = foodEntryRepository.loadFoodDayEntriesRangeFlow(startDate, endDate)
@@ -121,6 +123,13 @@ class DashboardViewModel(mApp: Application) : AndroidViewModel(mApp) {
         .map { foodDays -> computeNutrientGrams(foodDays, NutrientType.AddedSugar) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Last 7 days of daily scores for the dashboard card. */
+    val weeklyScoreListData = dailyScoreRepository.loadTimeRangeFlow(startDate.time, endDate.time)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Last 7 days of substance entries for the dashboard card (loaded from food day entries). */
+    val weeklySubstanceEntriesData = foodEntryRepository.loadFoodDayEntriesRangeFlow(startDate, endDate)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun saveDashboardLayout(order: List<DashboardSection>, hidden: Set<DashboardSection>) {
         prefsRepository.updateDashboardUiConfig(order, hidden)
@@ -166,7 +175,8 @@ class DashboardViewModel(mApp: Application) : AndroidViewModel(mApp) {
 
     private fun computeActiveEnergyList(entries: List<ActivityEntry>): List<BarGraphData> {
         val weekTemplate = getWeekTemplate()
-        val byDay = entries.groupBy { dayStartMillis(Date(it.startTime)) }
+        val byDay = entries.filterNot { it.activity.isPassiveEnergy }
+            .groupBy { dayStartMillis(Date(it.startTime)) }
         return weekTemplate.map { slot ->
             val key = dayStartMillis(slot.startTime)
             BarGraphData(
@@ -192,13 +202,15 @@ class DashboardViewModel(mApp: Application) : AndroidViewModel(mApp) {
         }
     }
 
-    private fun computeWeightDelta(entries: List<WeightEntry>): List<BarGraphData> {
+    private fun computeWeightDelta(entries: List<WeightEntry>, rangeStartTime: Long): List<BarGraphData> {
         val weekTemplate = getWeekTemplate()
         if (entries.isEmpty()) {
             return weekTemplate.map { BarGraphData(0f, it.x, it.startTime) }
         }
         val sorted = entries.sortedBy { it.timeInMillis }
-        val baseline = sorted.first().weightKg()
+        val baseline = sorted.lastOrNull { it.timeInMillis <= rangeStartTime }?.weightKg()
+            ?: sorted.firstOrNull()?.weightKg()
+            ?: 0.0
         return weekTemplate.map { slot ->
             val dayEnd = dayStartMillis(slot.startTime) + ONE_DAY_MILLIS
             val latest = sorted.lastOrNull { it.timeInMillis < dayEnd }?.weightKg() ?: baseline

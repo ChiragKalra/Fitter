@@ -12,8 +12,10 @@ data class WeightEntry (
     val timeInMillis: Long,
     /** Health Connect record ID for incremental sync (null for manual entries). */
     val hcId: String? = null,
+    val chest: Double? = null,
+    val waist: Double? = null,
     @PrimaryKey(autoGenerate = true)
-    var id: Long = -1,
+    var id: Long = 0,
 ): Serializable {
 
     val date: Date
@@ -33,6 +35,8 @@ data class WeightEntry (
         if (weight != other.weight) return false
         if (type != other.type) return false
         if (timeInMillis != other.timeInMillis) return false
+        if (chest != other.chest) return false
+        if (waist != other.waist) return false
         return true
     }
 

@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "fitter": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && ($uid === 'dev-owner-uid' || $uid === 'dev-empty-uid')",
+        ".write": false
+      }
+    }
+  }
+}

@@ -52,6 +52,16 @@ class MealReminderPreference(
         }
     }
 
+    /**
+     * Which minutes key this card edits.
+     *
+     * Exposed because a host screen may declare two cards that share one enabled-key, and
+     * findPreference() returns only the first match for a duplicated key, so the host has to
+     * traverse the screen and tell the cards apart by this instead.
+     */
+    val editedMinutesKeyName: String
+        get() = minutesKeyName
+
     fun pickerTitle(): Int = pickerTitleStrRes
 
     /** Preference.notifyChanged() is protected; host uses this after persisting the time. */
@@ -65,6 +75,8 @@ class MealReminderPreference(
             "REMINDER_DINNER_MINUTES" -> PreferencesKeys.REMINDER_DINNER_MINUTES
             "REMINDER_BREAKFAST_MINUTES" -> PreferencesKeys.REMINDER_BREAKFAST_MINUTES
             "REMINDER_SNACK_MINUTES" -> PreferencesKeys.REMINDER_SNACK_MINUTES
+            "SCORE_REMINDER_MINUTES" -> PreferencesKeys.SCORE_REMINDER_MINUTES
+            "COACH_NUDGE_MINUTES" -> PreferencesKeys.COACH_NUDGE_MINUTES
             else -> error("Unknown minutesPreferenceKey \"$minutesKeyName\"")
         }
 

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Settings > Account & backup: Google sign-in and the Firebase cloud backup driven by
+    cloud/CloudSync. Deliberately NOT reusing the old Friends sign-in strings; that flow is
+    unreachable and its wording is about usernames.
+-->
+<resources>
+
+    <!-- Top-level Settings section -->
+    <string name="settings_section_cloud_title">Account &amp; backup</string>
+    <string name="settings_section_cloud_summary">Sign in with Google to back up and restore all your Fitter data.</string>
+
+    <string name="cloud_settings_category">Google account</string>
+
+    <!-- Account row, signed out -->
+    <string name="cloud_account_sign_in_title">Sign in with Google</string>
+    <string name="cloud_account_sign_in_summary">Signing in backs up your journal, Health Connect history, coach history and settings, and restores them automatically on a new phone.</string>
+    <string name="cloud_account_signing_in">Signing in…</string>
+
+    <!-- Account row, signed in. The title is the account email. -->
+    <string name="cloud_account_signed_in_fallback_title">Signed in with Google</string>
+    <string name="cloud_account_backed_up">Backed up · last synced %1$s</string>
+    <string name="cloud_account_never_synced">Signed in · not backed up yet</string>
+    <string name="cloud_account_restoring">Restoring your data…</string>
+    <string name="cloud_account_uploading">Uploading…</string>
+    <string name="cloud_account_error_fallback">Backup failed. Tap to try again.</string>
+    <string name="cloud_relative_just_now">just now</string>
+
+    <!-- Explainer row -->
+    <string name="cloud_explainer_title">Where your backup lives</string>
+    <string name="cloud_explainer_summary">Your data is stored in the Fit App Firebase project under your Google account, and only you can read it. Your other apps can read it too when they are signed into the same Firebase project with the same Google account.</string>
+
+    <!-- Signed-in dialog -->
+    <string name="cloud_dialog_sync_now">Sync now</string>
+    <string name="cloud_dialog_sign_out">Sign out</string>
+
+    <string name="cloud_sign_out_confirm_title">Sign out of Google?</string>
+    <string name="cloud_sign_out_confirm_message">Fitter stops backing up this phone until you sign in again. Your cloud copy is kept, and nothing on this phone is deleted.</string>
+
+    <!-- Toasts -->
+    <string name="cloud_toast_signed_in">Signed in as %1$s. Backing up…</string>
+    <string name="cloud_toast_signed_in_no_email">Signed in. Backing up…</string>
+    <string name="cloud_toast_backup_complete">Your Fitter data is backed up.</string>
+    <string name="cloud_toast_sync_done">Backed up.</string>
+    <string name="cloud_toast_sync_busy">A sync is already running.</string>
+    <string name="cloud_toast_sync_failed">Backup failed: %1$s</string>
+    <string name="cloud_toast_sync_failed_generic">Backup failed. Check your connection and try again.</string>
+    <string name="cloud_toast_signed_out">Signed out. Your cloud copy is kept.</string>
+    <string name="cloud_toast_sign_out_failed">Couldn\'t sign out: %1$s</string>
+
+    <!-- Sign-in errors -->
+    <string name="cloud_error_cancelled">Google sign-in cancelled.</string>
+    <string name="cloud_error_developer">Google sign-in isn\'t set up for this build (DEVELOPER_ERROR, code 10). The app\'s SHA-1 fingerprint or web client ID doesn\'t match the Firebase project.</string>
+    <string name="cloud_error_network">Google sign-in failed: no internet connection.</string>
+    <string name="cloud_error_sign_in_failed">Google sign-in failed (code 12500). Update Google Play services and try again.</string>
+    <string name="cloud_error_api">Google sign-in failed (code %1$d).</string>
+    <string name="cloud_error_generic">Google sign-in failed: %1$s</string>
+    <string name="cloud_error_no_token">Google didn\'t return an ID token. The web client ID doesn\'t match the Firebase project.</string>
+    <string name="cloud_error_firebase">Couldn\'t sign in to Firebase: %1$s</string>
+    <string name="cloud_error_firebase_generic">Couldn\'t sign in to Firebase. Try again.</string>
+    <string name="cloud_error_firebase_network">Couldn\'t sign in to Firebase: no internet connection.</string>
+    <string name="cloud_error_launch">Couldn\'t open Google sign-in. Make sure Google Play services is installed and up to date.</string>
+</resources>

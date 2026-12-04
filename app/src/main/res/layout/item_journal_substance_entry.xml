@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/layout_root"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:animateLayoutChanges="true"
+        android:background="@drawable/bg_item_to_last"
+        android:backgroundTint="?headerBackgroundColor"
+        android:elevation="4dp"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:paddingStart="18dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="18dp">
+
+        <ImageView
+            android:id="@+id/icon_substance"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:contentDescription="@string/substance"
+            android:src="@drawable/ic_substance"
+            app:tint="?attr/colorControlNormal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/textview_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="12sp"
+            app:layout_constraintStart_toEndOf="@id/icon_substance"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="7:30 PM" />
+
+        <TextView
+            android:id="@+id/textview_substance_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="24dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/substance"
+            android:textSize="18sp"
+            app:layout_constraintEnd_toStartOf="@id/textview_substance_amounts"
+            app:layout_constraintStart_toEndOf="@id/icon_substance"
+            app:layout_constraintTop_toBottomOf="@id/textview_time" />
+
+        <TextView
+            android:id="@+id/textview_substance_amounts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="16sp"
+            app:layout_constraintBottom_toBottomOf="@id/textview_substance_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/textview_substance_title"
+            tools:text="THC 5 mg, Alcohol 330 ml" />
+
+        <TextView
+            android:id="@+id/textview_substance_note"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="8dp"
+            android:textColor="?android:textColorSecondary"
+            android:textSize="14sp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/icon_substance"
+            app:layout_constraintTop_toBottomOf="@id/textview_substance_title"
+            tools:text="Dinner with friends"
+            tools:visibility="visible" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

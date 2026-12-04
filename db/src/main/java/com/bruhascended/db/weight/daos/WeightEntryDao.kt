@@ -73,4 +73,7 @@ interface WeightEntryDao {
 
     @Query("DELETE FROM weight_entry WHERE hcId LIKE :hcId")
     fun deleteByHcId(hcId: String)
+
+    @Query("DELETE FROM weight_entry WHERE hcId IS NOT NULL")
+    fun deleteHealthConnectEntries()
 }

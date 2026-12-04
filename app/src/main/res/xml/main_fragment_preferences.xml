@@ -1,112 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <PreferenceCategory app:title="@string/health_connect_settings_category">
+    <!-- Google sign-in and cloud backup. Its icon is drawn in code (CloudSettingsIcons). -->
+    <Preference
+        app:key="SETTINGS_SECTION_CLOUD"
+        app:summary="@string/settings_section_cloud_summary"
+        app:title="@string/settings_section_cloud_title" />
 
-        <Preference
-            app:icon="@drawable/ic_energy_burn"
-            app:key="HEALTH_CONNECT_MANAGE"
-            app:title="@string/health_connect_manage_title" />
+    <Preference
+        app:icon="@drawable/ic_settings_health"
+        app:key="SETTINGS_SECTION_HEALTH"
+        app:summary="@string/settings_section_health_summary"
+        app:title="@string/settings_section_health_title" />
 
-        <SwitchPreferenceCompat
-            app:key="SYNC_ENABLED"
-            app:summaryOff="@string/health_connect_sync_summary_off"
-            app:summaryOn="@string/health_connect_sync_summary_on"
-            app:title="@string/health_connect_sync_title" />
-    </PreferenceCategory>
+    <Preference
+        app:icon="@drawable/ic_settings_dashboard"
+        app:key="SETTINGS_SECTION_APPEARANCE"
+        app:summary="@string/settings_section_appearance_summary"
+        app:title="@string/settings_section_appearance_title" />
 
-    <PreferenceCategory app:title="@string/dashboard_layout_settings_category">
+    <Preference
+        app:icon="@drawable/ic_settings_goals"
+        app:key="SETTINGS_SECTION_GOALS"
+        app:summary="@string/settings_section_goals_summary"
+        app:title="@string/settings_section_goals_title" />
 
-        <ListPreference
-            app:defaultValue="4x4"
-            app:entries="@array/dashboard_grid_size_entries"
-            app:entryValues="@array/dashboard_grid_size_values"
-            app:key="DASHBOARD_GRID_SIZE"
-            app:summary="%s"
-            app:title="@string/dashboard_grid_size_title" />
-    </PreferenceCategory>
+    <Preference
+        app:icon="@drawable/ic_settings_reminders"
+        app:key="SETTINGS_SECTION_REMINDERS"
+        app:summary="@string/settings_section_reminders_summary"
+        app:title="@string/settings_section_reminders_title" />
 
-    <PreferenceCategory app:title="Daily Activity Goals">
-        <EditTextPreference
-            app:dialogIcon="@drawable/ic_steps"
-            app:dialogMessage="The following will be used as your daily steps goal"
-            app:icon="@drawable/ic_steps"
-            app:key="GOAL_STEPS"
-            app:title="Steps" />
+    <Preference
+        app:icon="@drawable/ic_settings_costing"
+        app:key="SETTINGS_SECTION_COSTING"
+        app:summary="@string/settings_section_costing_summary"
+        app:title="@string/settings_section_costing_title" />
 
-        <EditTextPreference
-            app:dialogIcon="@drawable/ic_distance"
-            app:dialogMessage="The following will be used as your daily distance covered goal"
-            app:icon="@drawable/ic_distance"
-            app:key="GOAL_DISTANCE"
-            app:title="Distance" />
+    <!--
+        Training (Coach). ic_workout rather than ic_history: ic_history is already the
+        Auto-Add Routines row's icon, and these two rows sit next to each other.
+    -->
+    <Preference
+        app:icon="@drawable/ic_workout"
+        app:key="SETTINGS_SECTION_TRAINING"
+        app:summary="@string/settings_section_training_summary"
+        app:title="@string/settings_section_training_title" />
 
-        <EditTextPreference
-            app:dialogIcon="@drawable/ic_energy_burn"
-            app:dialogMessage="The following will be used as your daily energy expended goal"
-            app:icon="@drawable/ic_energy_burn"
-            app:key="GOAL_CALORIE_BURN"
-            app:title="Energy Expended" />
-
-        <EditTextPreference
-            app:dialogIcon="@drawable/ic_duration"
-            app:dialogMessage="The following will be used as your daily duration goal"
-            app:icon="@drawable/ic_duration"
-            app:key="GOAL_DURATION"
-            app:title="Duration" />
-    </PreferenceCategory>
-
-    <PreferenceCategory app:title="Daily Nutrient Goals">
-        <EditTextPreference
-            app:dialogIcon="@drawable/ic_consumed"
-            app:dialogMessage="The following will be used as your daily calories consumed goal"
-            app:icon="@drawable/ic_consumed"
-            app:key="GOAL_CALORIE_CONSUMPTION"
-            app:title="Energy Consumed" />
-    </PreferenceCategory>
-
-    <PreferenceCategory app:title="@string/meal_reminders_category_title">
-
-        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
-            android:key="REMINDER_BREAKFAST_ENABLED"
-            android:title="@string/meal_reminder_breakfast_title_clean"
-            android:icon="@drawable/ic_consumed"
-            android:defaultValue="false"
-            app:defaultMinutesValue="480"
-            app:minutesPreferenceKey="REMINDER_BREAKFAST_MINUTES"
-            app:switchDefaultChecked="false"
-            app:timePickerTitle="@string/meal_reminder_pick_breakfast_time" />
-
-        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
-            android:key="REMINDER_LUNCH_ENABLED"
-            android:title="@string/meal_reminder_lunch_title_clean"
-            android:icon="@drawable/ic_auto_awesome"
-            android:defaultValue="true"
-            app:defaultMinutesValue="900"
-            app:minutesPreferenceKey="REMINDER_LUNCH_MINUTES"
-            app:switchDefaultChecked="true"
-            app:timePickerTitle="@string/meal_reminder_pick_lunch_time" />
-
-        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
-            android:key="REMINDER_SNACK_ENABLED"
-            android:title="@string/meal_reminder_snack_title_clean"
-            android:icon="@drawable/ic_energy_burn"
-            android:defaultValue="false"
-            app:defaultMinutesValue="1140"
-            app:minutesPreferenceKey="REMINDER_SNACK_MINUTES"
-            app:switchDefaultChecked="false"
-            app:timePickerTitle="@string/meal_reminder_pick_snack_time" />
-
-        <com.bruhascended.fitapp.ui.settings.MealReminderPreference
-            android:key="REMINDER_DINNER_ENABLED"
-            android:title="@string/meal_reminder_dinner_title_clean"
-            android:icon="@drawable/ic_duration"
-            android:defaultValue="true"
-            app:defaultMinutesValue="1320"
-            app:minutesPreferenceKey="REMINDER_DINNER_MINUTES"
-            app:switchDefaultChecked="true"
-            app:timePickerTitle="@string/meal_reminder_pick_dinner_time" />
-    </PreferenceCategory>
+    <Preference
+        app:icon="@drawable/ic_history"
+        app:key="SETTINGS_SECTION_ROUTINES"
+        app:summary="@string/settings_section_routines_summary"
+        app:title="@string/settings_section_routines_title" />
 
 </PreferenceScreen>

@@ -15,6 +15,18 @@
         android:background="?backgroundColor"/>
 
     <TextView
+        android:id="@+id/text_workout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="16sp"
+        android:text="@string/add_new_workout"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/add_workout_button"
+        app:layout_constraintTop_toTopOf="@id/add_workout_button"
+        app:layout_constraintBottom_toBottomOf="@id/add_workout_button"
+        android:layout_marginEnd="12dp" />
+
+    <TextView
         android:id="@+id/text_weight"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -27,26 +39,18 @@
         android:layout_marginEnd="12dp" />
 
     <TextView
-        android:id="@+id/text_friends"
+        android:id="@+id/text_score"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="16sp"
-        android:text="@string/add_friends"
-        app:layout_constraintEnd_toStartOf="@id/add_friends_button"
-        app:layout_constraintTop_toTopOf="@id/add_friends_button"
-        app:layout_constraintBottom_toBottomOf="@id/add_friends_button"
+        android:text="@string/log_score"
+        android:visibility="gone"
+        app:layout_constraintEnd_toStartOf="@id/add_score_button"
+        app:layout_constraintTop_toTopOf="@id/add_score_button"
+        app:layout_constraintBottom_toBottomOf="@id/add_score_button"
         android:layout_marginEnd="12dp" />
 
-    <TextView
-        android:id="@+id/text_food"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textSize="16sp"
-        android:text="@string/add_new_food_entry"
-        app:layout_constraintEnd_toStartOf="@id/add_food_button"
-        app:layout_constraintTop_toTopOf="@id/add_food_button"
-        app:layout_constraintBottom_toBottomOf="@id/add_food_button"
-        android:layout_marginEnd="12dp" />
+
 
     <TextView
         android:id="@+id/text_smart_capture"
@@ -60,17 +64,19 @@
         app:layout_constraintBottom_toBottomOf="@id/smart_capture_button"
         android:layout_marginEnd="12dp" />
 
-    <TextView
-        android:id="@+id/text_samsung_health"
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:textSize="16sp"
-        android:text="@string/log_food_in_samsung_health"
+        android:contentDescription="@string/add_new_workout"
+        android:elevation="5dp"
+        android:visibility="gone"
+        android:id="@+id/add_workout_button"
+        android:src="@drawable/ic_workout"
+        android:layout_marginBottom="16dp"
         android:theme="?miniFabStyle"
-        app:layout_constraintEnd_toStartOf="@id/add_samsung_health_food_button"
-        app:layout_constraintTop_toTopOf="@id/add_samsung_health_food_button"
-        app:layout_constraintBottom_toBottomOf="@id/add_samsung_health_food_button"
-        android:layout_marginEnd="12dp" />
+        app:layout_constraintBottom_toTopOf="@id/add_weight_button"
+        app:layout_constraintEnd_toEndOf="@id/cancel_action_button"
+        app:layout_constraintStart_toStartOf="@id/cancel_action_button"/>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:layout_width="wrap_content"
@@ -82,30 +88,18 @@
         android:src="@drawable/ic_monitor_weight"
         android:layout_marginBottom="16dp"
         android:theme="?miniFabStyle"
-        app:layout_constraintBottom_toTopOf="@id/add_friends_button"
+        app:layout_constraintBottom_toTopOf="@id/add_score_button"
         app:layout_constraintEnd_toEndOf="@id/cancel_action_button"
         app:layout_constraintStart_toStartOf="@id/cancel_action_button"/>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:contentDescription="@string/add_friends"
+        android:contentDescription="@string/log_score"
         android:elevation="5dp"
-        android:id="@+id/add_friends_button"
-        android:src="@drawable/ic_person_add"
-        android:layout_marginBottom="16dp"
-        android:theme="?miniFabStyle"
-        app:layout_constraintBottom_toTopOf="@id/add_food_button"
-        app:layout_constraintEnd_toEndOf="@id/cancel_action_button"
-        app:layout_constraintStart_toStartOf="@id/cancel_action_button"/>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/add_new_food_entry"
-        android:elevation="5dp"
-        android:src="@drawable/ic_restaurant_menu"
-        android:id="@+id/add_food_button"
+        android:visibility="gone"
+        android:id="@+id/add_score_button"
+        android:src="@drawable/ic_score"
         android:layout_marginBottom="16dp"
         android:theme="?miniFabStyle"
         app:layout_constraintBottom_toTopOf="@id/smart_capture_button"
@@ -119,19 +113,6 @@
         android:elevation="5dp"
         android:src="@drawable/ic_auto_awesome"
         android:id="@+id/smart_capture_button"
-        android:layout_marginBottom="16dp"
-        android:theme="?miniFabStyle"
-        app:layout_constraintBottom_toTopOf="@id/add_samsung_health_food_button"
-        app:layout_constraintEnd_toEndOf="@id/cancel_action_button"
-        app:layout_constraintStart_toStartOf="@id/cancel_action_button"/>
-
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/log_food_in_samsung_health"
-        android:elevation="5dp"
-        android:src="@drawable/ic_fastfood"
-        android:id="@+id/add_samsung_health_food_button"
         android:layout_marginBottom="24dp"
         android:theme="?miniFabStyle"
         app:layout_constraintBottom_toTopOf="@id/cancel_action_button"

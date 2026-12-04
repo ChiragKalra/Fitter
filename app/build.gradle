@@ -1,13 +1,12 @@
 plugins {
     id 'com.android.application'
-    id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
-    id 'org.jetbrains.kotlin.kapt'
+    id 'com.android.legacy-kapt'
     id 'com.google.gms.google-services'
 }
 
 android {
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.bruhascended.fitapp"
@@ -44,10 +43,6 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
-    }
-
     buildFeatures {
         dataBinding true
         viewBinding true
@@ -61,6 +56,9 @@ android {
     lint {
         abortOnError false
         checkReleaseBuilds false
+    }
+    testOptions {
+        animationsDisabled = true
     }
     namespace 'com.bruhascended.fitapp'
 }
@@ -123,8 +121,10 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
     // Real JSONObject for JVM unit tests (android.jar stubs are not mocked)
     testImplementation 'org.json:json:20250517'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:rules:1.6.1'
 
     // navigation component
     implementation "androidx.navigation:navigation-fragment-ktx:$nav_version"
@@ -142,6 +142,11 @@ dependencies {
 
     // Google auth for Firebase
     implementation("com.google.android.gms:play-services-auth:20.3.0")
+
+    // Glance — the Coach streak home-screen widget. glance-material (Material 2), NOT
+    // glance-material3: this app has no material3 artifact.
+    implementation "androidx.glance:glance-appwidget:$glance_version"
+    implementation "androidx.glance:glance-material:$glance_version"
 
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation("com.google.guava:guava:31.1-android") {

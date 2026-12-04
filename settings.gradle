@@ -7,11 +7,13 @@ pluginManagement {
 }
 
 plugins {
-    id 'com.android.application' version '8.9.1' apply false
-    id 'com.android.library' version '8.9.1' apply false
-    id 'org.jetbrains.kotlin.android' version '2.1.0' apply false
-    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.0' apply false
-    id 'org.jetbrains.kotlin.kapt' version '2.1.0' apply false
+    id 'com.android.application' version '9.5.0' apply false
+    id 'com.android.library' version '9.5.0' apply false
+    // Not applied (AGP 9 built-in Kotlin); declared here, next to AGP, so KGP 2.4.21 replaces AGP's bundled 2.2.10.
+    id 'org.jetbrains.kotlin.android' version '2.4.21' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.21' apply false
+    id 'com.android.legacy-kapt' version '9.5.0' apply false
+    id 'com.google.devtools.ksp' version '2.3.12' apply false
 }
 
 rootProject.name = "FitApp"

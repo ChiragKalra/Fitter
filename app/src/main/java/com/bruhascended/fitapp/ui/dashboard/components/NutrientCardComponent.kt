@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.bruhascended.db.food.entities.DayEntry
 import com.bruhascended.db.food.types.NutrientType
 import com.bruhascended.fitapp.ui.theme.Blue100
+import com.bruhascended.fitapp.ui.theme.Blue500
 import com.bruhascended.fitapp.ui.theme.Purple200
 import com.bruhascended.fitapp.ui.theme.Yellow500
 import kotlin.math.ceil
@@ -66,7 +67,7 @@ fun NutrientCard(
                 NutrientItem(
                     "Added sugar",
                     dataFormatter(todayNutrientData.nutrientInfo[NutrientType.AddedSugar]),
-                    Color(0xFF38BDF8)
+                    Blue500
                 )
             }
         }

@@ -46,12 +46,13 @@ class SharedActivityViewModel(application: Application) : AndroidViewModel(appli
             }] = measure.weight
         } // Creating weight Info map for food Db
 
-        for (nutrient in NutrientType.values()) {
-            hint.food.nutrients.nutrientList[nutrient.ordinal]?.div(100.0).let {
-                if (it != null) nutrientInfo_map[nutrient] = it
-            }
+        val nutrients = hint.food.nutrients
+        nutrients.Protein?.let { nutrientInfo_map[NutrientType.Protein] = it / 100.0 }
+        nutrients.Carbs?.let { nutrientInfo_map[NutrientType.Carbs] = it / 100.0 }
+        nutrients.Fat?.let { nutrientInfo_map[NutrientType.Fat] = it / 100.0 }
+        nutrients.AddedSugar?.let { nutrientInfo_map[NutrientType.AddedSugar] = it / 100.0 }
+        // Creating nutrient Info map for food Db
 
-        } // Creating nutrient Info map for food Db
 
         // update the quantity type drop down
         QuantityTYpeItems.postValue(weightInfo_map.keys.toList())

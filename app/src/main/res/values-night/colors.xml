@@ -1,4 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="settings_card_stroke">#30FFFFFF</color>
+
+    <!-- ── Coach weekly widget ──────────────────────────────────────────────────────────────
+         Night counterparts of the entries in values/colors.xml. See CoachWidgetTheme for how
+         these reach Glance as day/night pairs. -->
+    <color name="coach_widget_surface">#FF1B1B1B</color>
+    <color name="coach_widget_on_surface">#FFFFFFFF</color>
+    <!-- onSurface @ 0.60 -->
+    <color name="coach_widget_on_surface_dim">#99FFFFFF</color>
+    <!-- onSurface @ 0.42 -->
+    <color name="coach_widget_on_surface_faint">#6BFFFFFF</color>
+    <!-- onSurface @ 0.10 -->
+    <color name="coach_widget_track">#1AFFFFFF</color>
+    <!-- Green200, the tab's "counted" green in dark mode. -->
+    <color name="coach_widget_counted">#FF8DCA8D</color>
+    <!-- previewLayout only -->
+    <color name="coach_widget_accent_preview">#7CEEFF</color>
 </resources>

@@ -13,6 +13,7 @@ class DateTimePresenter (
 
     private val yesterdayStr = mContext.getString(R.string.yesterday)
     private val todayStr = mContext.getString(R.string.today)
+    private val dayBeforeYesterdayStr = mContext.getString(R.string.day_before_yesterday)
 
     val condensedTime: String
     get() {
@@ -46,10 +47,12 @@ class DateTimePresenter (
                 todayStr
             DateUtils.isToday(mTimeInMillis + DateUtils.DAY_IN_MILLIS) ->
                 yesterdayStr
+            DateUtils.isToday(mTimeInMillis + 2 * DateUtils.DAY_IN_MILLIS) ->
+                dayBeforeYesterdayStr
             now[Calendar.YEAR] == smsTime[Calendar.YEAR] ->
-                DateFormat.format("d MMMM", smsTime).toString()
+                DateFormat.format("EEEE, d MMMM", smsTime).toString()
             else ->
-                DateFormat.format("dd/MM/yyyy", smsTime).toString()
+                DateFormat.format("EEEE, dd/MM/yyyy", smsTime).toString()
         }
     }
 

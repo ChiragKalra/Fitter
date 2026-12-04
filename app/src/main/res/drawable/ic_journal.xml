@@ -1,7 +1,7 @@
 <vector
     android:autoMirrored="true"
     android:height="24dp"
-    android:tint="#4285F4"
+    android:tint="@color/blue_500"
     android:viewportHeight="24"
     android:viewportWidth="24"
     android:width="24dp"

@@ -190,24 +190,6 @@ internal fun DashboardWidgetCard(
                 onShapeChange = onShapeChange, onShapeChangeFinished = onShapeChangeFinishedWrapped,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
-            DashboardResizeHandle(
-                contentDescription = stringResource(R.string.dashboard_resize_top_a11y),
-                horizontalDirection = 0f, verticalDirection = -1f,
-                containerWidthPx = fullRowWidthPx, baseHeightPx = baseHeightPx,
-                widthFraction = DashboardUiConfig.clampWidthFraction(draftWidth),
-                heightScale = DashboardUiConfig.clampHeightScale(draftHeightScale),
-                onShapeChange = onShapeChange, onShapeChangeFinished = onShapeChangeFinishedWrapped,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
-            DashboardResizeHandle(
-                contentDescription = stringResource(R.string.dashboard_resize_bottom_a11y),
-                horizontalDirection = 0f, verticalDirection = 1f,
-                containerWidthPx = fullRowWidthPx, baseHeightPx = baseHeightPx,
-                widthFraction = DashboardUiConfig.clampWidthFraction(draftWidth),
-                heightScale = DashboardUiConfig.clampHeightScale(draftHeightScale),
-                onShapeChange = onShapeChange, onShapeChangeFinished = onShapeChangeFinishedWrapped,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
         }
     }
 }

@@ -13,6 +13,7 @@ enum class ActivityType(
     val stringRes: Int,
     @DrawableRes
     val iconRes: Int,
+    val isSystemEnergyBreakdown: Boolean = false,
 ) {
     Archery(archery, ic_activity_run),
     Badminton(badminton, ic_activity_run),
@@ -113,7 +114,25 @@ enum class ActivityType(
     Yoga(yoga, ic_activity_run),
     Pilates(pilates, ic_activity_run),
     Meditation(meditation, ic_activity_run),
-    Other(other, ic_activity_run);
+    Other(other, ic_activity_run),
+    /**
+     * Health Connect's active-calorie aggregate that is not attributable to a named workout.
+     * Kept out of manual activity selection and treated as an all-day system row in the journal.
+     */
+    ActiveEnergy(active_energy, ic_activity_run, isSystemEnergyBreakdown = true),
+    /**
+     * Resting/passive energy: total expenditure minus Health Connect active energy.
+     * Appended so existing Room enum ordinals remain stable.
+     */
+    PassiveEnergy(passive_energy, ic_activity_run, isSystemEnergyBreakdown = true),
+    /**
+     * Thermic Effect of Food (TEF): energy spent digesting and metabolising food.
+     * Calculated per-day from macro breakdown (protein, carbs, fat, sugar, sat-fat).
+     */
+    ThermicEffectOfFood(thermic_effect_of_food, ic_activity_run, isSystemEnergyBreakdown = true);
+
+    val isPassiveEnergy: Boolean
+        get() = this == PassiveEnergy || this == ThermicEffectOfFood
 
     fun getString(context: Context) = context.getString(stringRes)
 }

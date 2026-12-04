@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="12dp"
+    android:layout_marginBottom="4dp">
+
+    <ImageView
+        android:id="@+id/historyThumbnail"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:scaleType="centerCrop"
+        android:background="@drawable/bg_smart_capture_analysis_card"
+        android:contentDescription="@string/smart_capture_captured_image"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <TextView
+        android:id="@+id/historyCaptureType"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="?android:textColorPrimary"
+        app:layout_constraintStart_toEndOf="@id/historyThumbnail"
+        app:layout_constraintEnd_toStartOf="@id/historyRetryButton"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="Camera" />
+
+    <TextView
+        android:id="@+id/historyTimestamp"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="2dp"
+        android:textSize="13sp"
+        android:textColor="?android:textColorSecondary"
+        app:layout_constraintStart_toEndOf="@id/historyThumbnail"
+        app:layout_constraintEnd_toStartOf="@id/historyRetryButton"
+        app:layout_constraintTop_toBottomOf="@id/historyCaptureType"
+        tools:text="Jun 30, 2026 3:45 PM" />
+
+    <TextView
+        android:id="@+id/historyStatus"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="2dp"
+        android:textSize="13sp"
+        app:layout_constraintStart_toEndOf="@id/historyThumbnail"
+        app:layout_constraintEnd_toStartOf="@id/historyRetryButton"
+        app:layout_constraintTop_toBottomOf="@id/historyTimestamp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:text="Failed"
+        tools:textColor="@android:color/holo_red_light" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/historyRetryButton"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/capture_history_retry"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

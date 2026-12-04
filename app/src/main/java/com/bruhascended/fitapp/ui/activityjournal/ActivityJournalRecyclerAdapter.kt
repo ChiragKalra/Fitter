@@ -182,11 +182,15 @@ class ActivityJournalRecyclerAdapter (
         holder: ActivityEntryItemHolder,
     ) {
         Log.i(TAG, "bind activity item id=${entry.id} start=${entry.startTime} hcId=${entry.hcId}")
-        textviewTime.text = mContext.getString(
-            R.string.to_join,
-            DateTimePresenter(mContext, entry.startTime).condensedTime,
-            DateTimePresenter(mContext, entry.endTime).condensedTime,
-        )
+        textviewTime.text = if (entry.activity.isSystemEnergyBreakdown) {
+            mContext.getString(R.string.all_day)
+        } else {
+            mContext.getString(
+                R.string.to_join,
+                DateTimePresenter(mContext, entry.startTime).condensedTime,
+                DateTimePresenter(mContext, entry.endTime).condensedTime,
+            )
+        }
         textviewCalories.text = mContext.getString(
             calorie_count,
             entry.calories.toString()
@@ -196,29 +200,41 @@ class ActivityJournalRecyclerAdapter (
 
         entry.also { info ->
             if (info.duration != null) {
+                textviewMoveMin.visibility = View.VISIBLE
                 textviewMoveMin.text = mContext.getString(
                     move_min_count,
                     (info.duration!! / (1000 * 60)).toString()
                 )
             } else {
-                textviewMoveMin.visibility = View.INVISIBLE
+                textviewMoveMin.visibility = View.GONE
             }
             if (info.distance != null) {
+                textviewDistanceKm.visibility = View.VISIBLE
                 textviewDistanceKm.text = mContext.getString(
                     // TODO Mile / KM setting check
                     if (true) distance_km_count else distance_mi_count,
                     doubleToString(info.distance!!)
                 )
             } else {
-                textviewDistanceKm.visibility = View.INVISIBLE
+                textviewDistanceKm.visibility = View.GONE
             }
             if (info.steps != null) {
+                textviewSteps.visibility = View.VISIBLE
                 textviewSteps.text = mContext.getString(
                     steps_count,
                     info.steps.toString()
                 )
             } else {
-                textviewDistanceKm.visibility = View.INVISIBLE
+                textviewSteps.visibility = View.GONE
+            }
+            if (info.intensity != null) {
+                textviewIntensity.visibility = View.VISIBLE
+                textviewIntensity.text = mContext.getString(
+                    effort_count,
+                    info.intensity.toString()
+                )
+            } else {
+                textviewIntensity.visibility = View.GONE
             }
         }
 

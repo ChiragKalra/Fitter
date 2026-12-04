@@ -9,13 +9,10 @@ import com.bruhascended.db.food.FoodEntryDatabaseFactory
 import com.bruhascended.db.food.entities.Entry
 import com.bruhascended.db.food.entities.Food
 import com.bruhascended.db.food.entities.FoodEntry
-import com.bruhascended.db.food.types.MealType
 import com.bruhascended.db.food.types.QuantityType
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
-import java.io.IOException
 import java.util.*
 
 
@@ -27,12 +24,6 @@ class FoodEntryDbTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = FoodEntryDatabaseFactory(context).allowMainThreadOperations(false).build()
-    }
-
-    @After
-    @Throws(IOException::class)
-    fun closeDb() {
-        db.close()
     }
 
     @Test
@@ -71,7 +62,6 @@ class FoodEntryDbTest {
                 100,
                 1.0,
                 QuantityType.Whole,
-                MealType.Breakfast,
                 Calendar.getInstance().timeInMillis
             ),
             food = food
@@ -127,5 +117,33 @@ class FoodEntryDbTest {
         val returnedSet = db.foodManager().topNSync(4).toSet()
         val insertedSet = foods.toSet()
         assertEquals(insertedSet, returnedSet)
+    }
+
+    @Test
+    @Throws(Exception::class)
+    fun geminiCallRecordDbTest() {
+        val record = com.bruhascended.db.food.entities.GeminiCallRecord(
+            timestamp = System.currentTimeMillis(),
+            promptType = "image_nutrition_estimation",
+            model = "gemini-3.5-flash",
+            inputTokens = 3000,
+            outputTokens = 400,
+            costInUsd = 0.0081,
+            isFallbackTriggered = false,
+            isBraveSearchUsed = true,
+            status = "SUCCESS"
+        )
+
+        // insertion test
+        val recordId = db.geminiCallRecordManager().insert(record)
+        record.id = recordId
+        val records = db.geminiCallRecordManager().loadAllSync()
+        assertEquals(1, records.size)
+        assertEquals(record, records[0])
+
+        // deletion test
+        db.geminiCallRecordManager().deleteAll()
+        val recordsAfterDelete = db.geminiCallRecordManager().loadAllSync()
+        assertEquals(0, recordsAfterDelete.size)
     }
 }

@@ -13,9 +13,20 @@ class FriendDatabaseFactory (
         return this
     }
 
-    fun build() = Room.databaseBuilder(
-        mContext, FriendDatabase::class.java, "Friends"
-    ).apply {
-        if (mainThread) allowMainThreadQueries()
-    }.build()
+    companion object {
+        @Volatile
+        private var INSTANCE: FriendDatabase? = null
+
+        fun getInstance(context: Context, allowMainThread: Boolean): FriendDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext, FriendDatabase::class.java, "Friends"
+                ).apply {
+                    if (allowMainThread) allowMainThreadQueries()
+                }.build().also { INSTANCE = it }
+            }
+        }
+    }
+
+    fun build(): FriendDatabase = getInstance(mContext, mainThread)
 }

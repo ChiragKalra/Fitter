@@ -1,5 +1,9 @@
 *.iml
 .gradle/
+.gradle-home
+.gradle-home/
+/.gradle-home
+/.gradle-home/
 /local.properties
 /.idea/
 .DS_Store
@@ -43,8 +47,24 @@ api/src/main/java/com/bruhascended/api/Private.kt
 *~
 *.bak
 *.orig
+.antigravitycli/
+Thumbs.db
 
 # JVM crash logs and heap dumps
 hs_err_pid*.log
 replay_pid*.log
 *.hprof
+
+# Local device backups: app databases and Firebase login tokens. Never commit.
+/backup_fitter/
+/backup_body_measurements/
+/uidump.xml
+# Web gate dependencies
+/web/functions/node_modules/
+
+# Local data backups (full app data, may hold tokens and health data)
+/backup_*/
+
+# Firebase deploy cache and emulator logs
+/.firebase/
+*-debug.log

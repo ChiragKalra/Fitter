@@ -21,6 +21,7 @@ import com.bruhascended.fitapp.ui.addFood.entities.MultiViewType
 import com.bruhascended.fitapp.ui.capturefood.PredictionPresenter
 import com.bruhascended.fitapp.util.applyStatusBarPadding
 import com.bruhascended.fitapp.util.setupToolbar
+import com.bruhascended.fitapp.ui.theme.ThemeManager
 
 class FoodSearchActivity : AppCompatActivity() {
     private lateinit var binding: ActivityFoodSearchBinding
@@ -39,6 +40,9 @@ class FoodSearchActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val _isDark = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        ThemeManager.applyTheme(this, _isDark)
+
         super.onCreate(savedInstanceState)
         binding = DataBindingUtil.setContentView(this, R.layout.activity_food_search)
         binding.appBarLayout.applyStatusBarPadding()

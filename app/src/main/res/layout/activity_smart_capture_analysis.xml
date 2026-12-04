@@ -79,6 +79,20 @@
                 android:textColor="#D8E7FF"
                 android:textSize="21sp" />
 
+            <TextView
+                android:id="@+id/analysisThoughtSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:ellipsize="end"
+                android:lineSpacingExtra="4dp"
+                android:maxLines="5"
+                android:textColor="#F8FAFC"
+                android:textSize="18sp"
+                android:visibility="gone"
+                tools:text="Checking visible labels, portion size, and product clues before estimating nutrition."
+                tools:visibility="visible" />
+
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progressBar"
                 android:layout_width="match_parent"

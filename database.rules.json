@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": false
+      }
+    },
+    "fitter": {
+      "$uid": {
+        ".read": "$uid === auth.uid && auth.token.email === 'arlakgarihc@gmail.com' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": "$uid === auth.uid && auth.token.email === 'arlakgarihc@gmail.com' && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'"
+      }
+    }
+  }
+}

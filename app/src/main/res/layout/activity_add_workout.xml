@@ -9,17 +9,17 @@
         tools:context=".ui.addworkout.AddWorkoutActivity">
 
         <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/app_bar_layout"
             android:layout_width="match_parent"
             android:layout_height="@dimen/app_bar_height">
 
             <com.google.android.material.appbar.CollapsingToolbarLayout
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:expandedTitleMarginBottom="32dp"
-                app:expandedTitleMarginStart="16dp"
+                app:titleEnabled="false"
                 app:layout_scrollFlags="scroll|snap|exitUntilCollapsed">
 
-                <com.google.android.material.appbar.MaterialToolbar
+                <androidx.appcompat.widget.Toolbar
                     android:id="@+id/toolbar"
                     android:layout_width="match_parent"
                     android:layout_height="?actionBarSize"

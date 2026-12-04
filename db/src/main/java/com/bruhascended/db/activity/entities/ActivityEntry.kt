@@ -15,12 +15,13 @@ data class ActivityEntry (
     val steps: Int? = null,
     /** Health Connect record ID for incremental sync (null for manual entries). */
     val hcId: String? = null,
+    val intensity: Int? = null,
     @PrimaryKey(autoGenerate = true)
     var id: Long? = null,
 ): Serializable {
 
     val hasExtraInfo: Boolean
-    get() = duration != null || distance != null || steps != null
+    get() = duration != null || distance != null || steps != null || intensity != null
 
     val date: Date
     get() = Calendar.getInstance().also {
@@ -46,6 +47,7 @@ data class ActivityEntry (
         if (steps != other.steps) return false
         if (duration != other.duration) return false
         if (distance != other.distance) return false
+        if (intensity != other.intensity) return false
         return true
     }
 

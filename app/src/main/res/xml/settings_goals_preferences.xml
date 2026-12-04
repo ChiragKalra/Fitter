@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory app:title="@string/settings_daily_activity_goals_title">
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_steps"
+            app:dialogMessage="@string/settings_goal_steps_message"
+            app:icon="@drawable/ic_steps"
+            app:key="GOAL_STEPS"
+            app:title="@string/settings_goal_steps_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_distance"
+            app:dialogMessage="@string/settings_goal_distance_message"
+            app:icon="@drawable/ic_distance"
+            app:key="GOAL_DISTANCE"
+            app:title="@string/settings_goal_distance_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_energy_burn"
+            app:dialogMessage="@string/settings_goal_energy_burn_message"
+            app:icon="@drawable/ic_energy_burn"
+            app:key="GOAL_CALORIE_BURN"
+            app:title="@string/settings_goal_energy_burn_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_duration"
+            app:dialogMessage="@string/settings_goal_duration_message"
+            app:icon="@drawable/ic_duration"
+            app:key="GOAL_DURATION"
+            app:title="@string/settings_goal_duration_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/settings_daily_nutrient_goals_title">
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_consumed"
+            app:dialogMessage="@string/settings_goal_energy_consumed_message"
+            app:icon="@drawable/ic_consumed"
+            app:key="GOAL_CALORIE_CONSUMPTION"
+            app:title="@string/settings_goal_energy_consumed_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_restaurant_menu"
+            app:dialogMessage="@string/settings_goal_protein_message"
+            app:icon="@drawable/ic_restaurant_menu"
+            app:key="GOAL_PROTEIN"
+            app:title="@string/settings_goal_protein_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_fastfood"
+            app:dialogMessage="@string/settings_goal_carbs_message"
+            app:icon="@drawable/ic_fastfood"
+            app:key="GOAL_CARBS"
+            app:title="@string/settings_goal_carbs_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_fastfood"
+            app:dialogMessage="@string/settings_goal_fat_message"
+            app:icon="@drawable/ic_fastfood"
+            app:key="GOAL_FAT"
+            app:title="@string/settings_goal_fat_title" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_substance"
+            app:dialogMessage="@string/settings_goal_added_sugar_message"
+            app:icon="@drawable/ic_substance"
+            app:key="GOAL_ADDED_SUGAR"
+            app:title="@string/settings_goal_added_sugar_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/settings_passive_energy_category_title">
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_energy_burn"
+            app:dialogMessage="@string/settings_passive_energy_bmr_message"
+            app:icon="@drawable/ic_energy_burn"
+            app:key="PASSIVE_ENERGY_BMR"
+            app:title="@string/settings_passive_energy_bmr_title"
+            app:defaultValue="1600" />
+
+        <EditTextPreference
+            app:dialogIcon="@drawable/ic_energy_burn"
+            app:dialogMessage="@string/settings_passive_energy_neet_message"
+            app:icon="@drawable/ic_energy_burn"
+            app:key="PASSIVE_ENERGY_NEET"
+            app:title="@string/settings_passive_energy_neet_title"
+            app:defaultValue="100" />
+    </PreferenceCategory>
+
+</PreferenceScreen>

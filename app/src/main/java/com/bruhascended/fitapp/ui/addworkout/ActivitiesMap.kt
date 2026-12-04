@@ -134,4 +134,32 @@ object ActivitiesMap {
         }
         return activitiesList
     }
+
+    fun getPopularActivityTypesList(context: Context): List<ActivityViewType> {
+        val popularList = listOf(
+            ActivityType.Walking,
+            ActivityType.Weightlifting,
+            ActivityType.Running,
+            ActivityType.Cycling,
+            ActivityType.Rowing,
+            ActivityType.Swimming,
+            ActivityType.Yoga,
+            ActivityType.Pilates,
+            ActivityType.CrossFit,
+            ActivityType.HighIntensityIntervalTraining,
+            ActivityType.Aerobics,
+            ActivityType.Dancing,
+            ActivityType.Boxing,
+            ActivityType.Kickboxing,
+            ActivityType.BasketBall,
+            ActivityType.Football,
+            ActivityType.Tennis,
+            ActivityType.Badminton,
+            ActivityType.Hiking,
+            ActivityType.StrengthTraining
+        )
+        return popularList.map {
+            ActivityViewType(it.iconRes, it.getString(context))
+        }
+    }
 }
