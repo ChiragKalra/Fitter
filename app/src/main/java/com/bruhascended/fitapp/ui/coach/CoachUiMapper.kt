@@ -4,11 +4,11 @@ import android.content.Context
 import android.text.format.DateUtils
 import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.coach.BucketProgress
+import com.bruhascended.fitapp.coach.CardioZones
 import com.bruhascended.fitapp.coach.CoachFormat
 import com.bruhascended.fitapp.coach.CoachSnapshot
 import com.bruhascended.fitapp.coach.CoachTime
 import com.bruhascended.fitapp.coach.CountedSession
-import com.bruhascended.fitapp.coach.MaxHrSource
 import com.bruhascended.fitapp.coach.SessionKind
 import com.bruhascended.fitapp.coach.WeekProgress
 import java.text.SimpleDateFormat
@@ -17,6 +17,9 @@ import java.util.Locale
 
 /** [CoachSnapshot] → [CoachUiState]. Pure apart from string lookups; runs off the main thread. */
 internal object CoachUiMapper {
+
+    /** Below this a zone or note is noise and is not shown. */
+    private const val SHOW_FROM_MILLIS = 30_000L
 
     fun map(
         ctx: Context,
@@ -40,8 +43,6 @@ internal object CoachUiMapper {
             else -> range
         }
 
-        val anyHrMissing = !snap.hrAccess
-
         return CoachUiState(
             isLoading = false,
             isRefreshing = isRefreshing,
@@ -55,15 +56,22 @@ internal object CoachUiMapper {
             allMet = week.allMet,
             streak = snap.streakWeeks.takeIf { it > 0 }
                 ?.let { ctx.resources.getQuantityString(R.plurals.coach_streak_weeks, it, it) },
-            targets = week.buckets.map { target(ctx, it, week.inProgress) },
-            askForHeartRate = anyHrMissing,
-            uncounted = uncounted(ctx, week, anyHrMissing),
+            targets = listOf(
+                target(ctx, week.strength, week.inProgress),
+                cardioTarget(ctx, week),
+            ),
+            askForHeartRate = !snap.hrAccess,
+            // Without access every cardio minute is "no heart rate"; the banner already says why.
+            uncounted = listOfNotNull(
+                week.noHrMillis.takeIf { snap.hrAccess && it >= 60_000L }
+                    ?.let { ctx.getString(R.string.coach_uncounted_no_hr, CoachFormat.duration(ctx, it)) }
+            ),
             sessions = week.sessions.map { session(ctx, it) },
-            history = snap.weeks.map { history(ctx, it, dayMonth, selected = it.weekStartMillis == week.weekStartMillis) },
-            zonesLine = snap.zoneSetup.zones.let {
-                ctx.getString(R.string.coach_zones_line, it.zone2FromBpm, it.zone3FromBpm - 1, it.zone3FromBpm)
+            history = snap.weeks.map {
+                history(ctx, it, dayMonth, selected = it.weekStartMillis == week.weekStartMillis)
             },
-            maxHrLine = maxHrLine(ctx, snap),
+            zonesLine = ctx.getString(R.string.coach_zones_line),
+            weightsLine = ctx.getString(R.string.coach_zones_weights),
             lastRead = if (snap.lastEvaluatedMillis <= 0L) {
                 ctx.getString(R.string.coach_never_read)
             } else {
@@ -84,11 +92,7 @@ internal object CoachUiMapper {
         week.inProgress -> ctx.getString(R.string.coach_summary_progress, week.metCount)
         else -> {
             val missed = week.buckets.filterNot { it.minimumMet }.map { CoachFormat.bucketInline(ctx, it.bucket) }
-            val joined = when (missed.size) {
-                1 -> missed[0]
-                2 -> ctx.getString(R.string.coach_and, missed[0], missed[1])
-                else -> ctx.getString(R.string.coach_and, missed.dropLast(1).joinToString(", "), missed.last())
-            }
+            val joined = if (missed.size == 1) missed[0] else ctx.getString(R.string.coach_and, missed[0], missed[1])
             ctx.getString(R.string.coach_summary_past_missed, joined)
         }
     }
@@ -116,14 +120,30 @@ internal object CoachUiMapper {
         )
     }
 
-    private fun uncounted(ctx: Context, week: WeekProgress, hrMissing: Boolean): List<String> = buildList {
-        if (week.belowZone2Millis >= 60_000L) {
-            add(ctx.getString(R.string.coach_uncounted_below, CoachFormat.duration(ctx, week.belowZone2Millis)))
+    /** The cardio bar, stacked by zone, with a legend of the clock time behind each segment. */
+    private fun cardioTarget(ctx: Context, week: WeekProgress): TargetRow {
+        val base = target(ctx, week.cardio, week.inProgress)
+        val stretch = week.cardio.stretchMillis.toFloat()
+        val raw = week.zoneLoadMillis.map { if (stretch <= 0f) 0f else it / stretch }
+        val total = raw.sum()
+        // Past 2× the bar is full; scale the segments down so their proportions survive.
+        val segments = if (total > 1f) raw.map { it / total } else raw
+        val legend = (0 until CardioZones.COUNT).mapNotNull { z ->
+            // Zone 0 includes cardio with no heart rate, which is counted there.
+            val time = week.zoneMillis[z] + if (z == 0) week.noHrMillis else 0L
+            if (time < SHOW_FROM_MILLIS) return@mapNotNull null
+            val timeText = CoachFormat.duration(ctx, time)
+            ZoneLegend(
+                zone = z,
+                label = ctx.getString(R.string.coach_zone_legend, z, timeText),
+                description = ctx.getString(
+                    R.string.coach_zone_a11y, z, timeText, CoachFormat.duration(ctx, week.zoneLoadMillis[z]),
+                ),
+            )
         }
-        // Without access every cardio minute is "no heart rate"; the banner already says why.
-        if (!hrMissing && week.noHrMillis >= 60_000L) {
-            add(ctx.getString(R.string.coach_uncounted_no_hr, CoachFormat.duration(ctx, week.noHrMillis)))
-        }
+        // The block's semantics are merged into one node, so the zones are spoken as part of it.
+        val description = (listOf(base.description) + legend.map { it.description }).joinToString(". ")
+        return base.copy(segments = segments, legend = legend, description = description)
     }
 
     private fun session(ctx: Context, s: CountedSession): SessionRow {
@@ -135,10 +155,13 @@ internal object CoachUiMapper {
             s.kind == SessionKind.STRENGTH ->
                 ctx.getString(R.string.coach_session_strength, CoachFormat.duration(ctx, s.strengthMillis))
             else -> buildList {
-                if (s.zone2Millis >= 30_000L) add(ctx.getString(R.string.coach_session_z2, CoachFormat.duration(ctx, s.zone2Millis)))
-                if (s.zone3Millis >= 30_000L) add(ctx.getString(R.string.coach_session_z3, CoachFormat.duration(ctx, s.zone3Millis)))
-                if (s.belowZone2Millis >= 30_000L) add(ctx.getString(R.string.coach_session_easy, CoachFormat.duration(ctx, s.belowZone2Millis)))
-                if (s.noHrMillis >= 30_000L) add(ctx.getString(R.string.coach_session_no_hr, CoachFormat.duration(ctx, s.noHrMillis)))
+                add(ctx.getString(R.string.coach_session_load, CoachFormat.duration(ctx, s.loadMillis)))
+                s.zoneMillis.forEachIndexed { z, ms ->
+                    if (ms >= SHOW_FROM_MILLIS) add(ctx.getString(R.string.coach_session_zone, z, CoachFormat.duration(ctx, ms)))
+                }
+                if (s.noHrMillis >= SHOW_FROM_MILLIS) {
+                    add(ctx.getString(R.string.coach_session_no_hr, CoachFormat.duration(ctx, s.noHrMillis)))
+                }
                 s.avgBpm?.let { add(ctx.getString(R.string.coach_session_avg_hr, it)) }
             }.joinToString(" · ")
         }
@@ -183,27 +206,5 @@ internal object CoachUiMapper {
                 )
             },
         )
-    }
-
-    private fun maxHrLine(ctx: Context, snap: CoachSnapshot): String {
-        val setup = snap.zoneSetup
-        val max = setup.zones.maxHr
-        return when (setup.source) {
-            MaxHrSource.MANUAL -> ctx.getString(R.string.coach_max_hr_manual, max)
-            MaxHrSource.DEFAULT -> ctx.getString(R.string.coach_max_hr_default, max)
-            MaxHrSource.ESTIMATED -> {
-                val from = setup.estimatedFrom
-                if (from == null) {
-                    ctx.getString(R.string.coach_max_hr_default, max)
-                } else {
-                    ctx.getString(
-                        R.string.coach_max_hr_estimated,
-                        max,
-                        CoachFormat.sessionName(ctx, from.title, from.exerciseType).lowercase(Locale.getDefault()),
-                        SimpleDateFormat("d MMM", Locale.getDefault()).format(Date(from.startMillis)),
-                    )
-                }
-            }
-        }
     }
 }

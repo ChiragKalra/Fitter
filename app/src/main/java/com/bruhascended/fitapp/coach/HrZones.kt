@@ -1,45 +1,53 @@
 package com.bruhascended.fitapp.coach
 
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /**
- * Garmin's default heart-rate zones, as a share of max HR: zone 1 is 50–60%, zone 2 60–70%,
- * zone 3 70–80% and so on. Only the two boundaries the Coach needs are kept.
+ * Six fixed heart-rate zones, 20 bpm apart, and how much each minute in them is worth.
  *
- * Rounded the way Garmin Connect shows them: with a max of 190, zone 2 starts at 114 bpm and zone 3
- * at 133 bpm.
+ * Fixed bpm bands rather than a share of max HR: the user chose simple, stable bands over
+ * personalised ones, so no max HR has to be estimated or set.
+ *
+ * | zone | bpm      | one hour counts as |
+ * |------|----------|--------------------|
+ * | 0    | < 100    | 15 min (×¼)        |
+ * | 1    | 100–119  | 30 min (×½)        |
+ * | 2    | 120–139  | 1 h                |
+ * | 3    | 140–159  | 2 h                |
+ * | 4    | 160–179  | 3 h                |
+ * | 5    | ≥ 180    | 4 h                |
+ *
+ * Zone 3 at twice zone 2 matches the WHO guideline that vigorous minutes are worth two moderate
+ * ones; the steeper top end rewards hard work as load. Cardio time with no heart rate is counted
+ * as zone 0: whatever it was, it was at least that.
  */
-data class HrZones(val maxHr: Int) {
+object CardioZones {
 
-    val zone2FromBpm: Int = (maxHr * ZONE2_FLOOR).roundToInt()
-    val zone3FromBpm: Int = (maxHr * ZONE3_FLOOR).roundToInt()
+    const val COUNT = 6
 
-    fun bucketOf(bpm: Int): Zone = when {
-        bpm >= zone3FromBpm -> Zone.ZONE3_PLUS
-        bpm >= zone2FromBpm -> Zone.ZONE2
-        else -> Zone.BELOW_ZONE2
-    }
+    /** Lower bound of zones 1..5, in bpm. Zone 0 is everything below the first. */
+    val FLOORS: List<Int> = listOf(100, 120, 140, 160, 180)
 
-    enum class Zone { BELOW_ZONE2, ZONE2, ZONE3_PLUS }
+    /** Load per minute in each zone. */
+    val WEIGHTS: List<Double> = listOf(0.25, 0.5, 1.0, 2.0, 3.0, 4.0)
 
-    companion object {
-        const val ZONE2_FLOOR = 0.60
-        const val ZONE3_FLOOR = 0.70
+    /** The zone a heart rate falls in, 0..5. */
+    fun zoneOf(bpm: Int): Int = FLOORS.count { bpm >= it }
 
-        /** Used until any heart rate has been seen. A typical adult's age-predicted max. */
-        const val DEFAULT_MAX_HR = 185
+    fun weightedMillis(zone: Int, millis: Long): Long = (millis * WEIGHTS[zone]).roundToLong()
 
-        /** Bounds for a typed max HR and for the estimate. */
-        const val MIN_MAX_HR = 120
-        const val MAX_MAX_HR = 230
-    }
+    /** Highest bpm in [zone], or null for the open-ended top zone. */
+    fun ceilingOf(zone: Int): Int? = FLOORS.getOrNull(zone)?.minus(1)
+
+    fun floorOf(zone: Int): Int? = if (zone == 0) null else FLOORS[zone - 1]
 }
 
 /**
  * Time spent at each heart rate, in milliseconds keyed by bpm.
  *
- * Stored instead of zone minutes so the zones can change after the fact: re-zoning a histogram is
- * arithmetic, while re-deriving zone minutes would mean reading months of samples from Health
+ * Stored instead of zone minutes so the zones and weights can change after the fact: re-zoning a
+ * histogram is arithmetic, while re-deriving it would mean reading months of samples from Health
  * Connect again.
  */
 class HrHistogram(private val millisByBpm: Map<Int, Long>) {
@@ -48,8 +56,12 @@ class HrHistogram(private val millisByBpm: Map<Int, Long>) {
 
     val isEmpty: Boolean get() = totalMillis <= 0L
 
-    fun millisIn(zones: HrZones, zone: HrZones.Zone): Long =
-        millisByBpm.entries.sumOf { (bpm, ms) -> if (zones.bucketOf(bpm) == zone) ms else 0L }
+    /** Time in each of the [CardioZones], index = zone. */
+    fun millisByZone(): List<Long> {
+        val out = LongArray(CardioZones.COUNT)
+        for ((bpm, ms) in millisByBpm) out[CardioZones.zoneOf(bpm)] += ms
+        return out.toList()
+    }
 
     /** Time-weighted mean heart rate, or null when empty. */
     fun averageBpm(): Int? {
@@ -58,10 +70,7 @@ class HrHistogram(private val millisByBpm: Map<Int, Long>) {
         return (weighted / totalMillis).roundToInt()
     }
 
-    /**
-     * The heart rate that [fraction] of the time was at or below. The 98th percentile is the
-     * "peak" used for the max-HR estimate: it ignores a few seconds of optical-sensor spikes.
-     */
+    /** The heart rate that [fraction] of the time was at or below; 0.98 ignores brief sensor spikes. */
     fun percentileBpm(fraction: Double): Int? {
         if (isEmpty) return null
         val threshold = totalMillis * fraction

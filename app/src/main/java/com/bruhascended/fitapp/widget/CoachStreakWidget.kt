@@ -41,7 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The home-screen week: the three weekly minimums as bars running 0 → 2×, with the minimum ticked
+ * The home-screen week: the two weekly minimums (hypertrophy and cardio load) as bars running 0 → 2×, with the minimum ticked
  * at the middle. A bar turns green once its minimum is met.
  *
  * The class keeps its old name (and [CoachStreakWidgetReceiver] its manifest entry) so a widget

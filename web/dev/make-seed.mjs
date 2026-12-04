@@ -7,9 +7,10 @@
 //   node web/dev/make-seed.mjs 2026-12-04 # ends on a fixed date
 //
 // 43 days of full day archives (days/{d}/hc, days/{d}/journal) and 20 weeks of the Coach
-// (coach/weeks). The Coach's numbers are not hand-written: every session gets a heart-rate zone
-// split, time already covered by an earlier session (Google Fit's mirror of a Garmin run) counts
-// once, and the weekly minutes, the minimums met and the weekly streak are summed from those.
+// (coach/weeks). The Coach's numbers are not hand-written: every cardio session gets minutes in
+// heart-rate zones 0–5, each zone's minutes are weighted into a cardio load, time already covered
+// by an earlier session (Google Fit's mirror of a Garmin run) counts once, and the weekly
+// minutes, load, minimums met and weekly streak are summed from those.
 
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,10 +31,12 @@ const PKG = {
 };
 
 // Weekly minimums in minutes; stretch × the minimum is where extra stops adding benefit.
-const TARGETS = { strength: 120, zone3: 60, zone2: 240, stretch: 2 };
-// Garmin's default zones as % of max HR: zone 2 = 60–70 %, zone 3+ = 70 % and up.
-const MAX_HR = 190;
-const ZONES = { maxHr: MAX_HR, maxHrSource: 'estimated', zone2From: Math.round(MAX_HR * 0.6), zone3From: Math.round(MAX_HR * 0.7) };
+// Hypertrophy in minutes, cardio as weighted load minutes.
+const TARGETS = { strength: 120, cardio: 360, stretch: 2 };
+// Fixed heart-rate bands: zone i > 0 starts at floors[i - 1]; zone 0 is below floors[0]. One minute
+// in zone i adds weights[i] to the cardio load; cardio time with no heart rate counts as zone 0.
+const ZONES = { floors: [100, 120, 140, 160, 180], weights: [0.25, 0.5, 1, 2, 3, 4] };
+const ZONE_MID_BPM = [92, 110, 130, 150, 170, 186];
 const ARCHIVE_DAYS = 43;
 const COACH_WEEKS = 20;
 
@@ -90,9 +93,8 @@ function uuid() {
 const weekStartOf = (key) => addDays(key, -weekday(key));
 
 // ---- the training plan ----
-// A normal week: three Hevy days, an easy zone 2 run, a tempo run, a long ride and a walk. That
-// meets the hypertrophy minimum and usually misses both cardio minimums. "Strong" weeks add two
-// zone 2 sessions and a harder ride, and meet all three.
+// A normal week: three Hevy days, an easy run, a tempo run, a long ride and a walk. That meets the
+// hypertrophy minimum and leaves the cardio load a little short. "Strong" weeks add two more
 const ROTATION = ['push', 'z2run', 'legs', 'tempo', 'pull', 'longride', 'walk']; // Mon..Sun
 const STRONG = new Set([1, 2, 3, 6, 7, 11, 12, 15]); // weeks back from this one
 const HOLIDAY = 9; // two walks, nothing else
@@ -114,18 +116,32 @@ function kindsFor(weeksBack, wd, isToday) {
 
 const HEVY_TITLES = { push: 'Push Day', pull: 'Pull Day', legs: 'Leg Day', arms: 'Arms & Core' };
 
-/** Minutes of a cardio session by heart-rate zone; zone 2 takes what's left. */
-function zoneSplit(dur, below, zone3, noHr = 0) {
-  return { below, zone3, noHr, zone2: Math.max(0, dur - below - zone3 - noHr) };
+// Share of a session's heart-rate time in zones 0..5, by kind of session.
+const PROFILE = {
+  easy: [0.02, 0.12, 0.62, 0.2, 0.04, 0],
+  tempo: [0, 0.06, 0.14, 0.32, 0.4, 0.08],
+  ride: [0.03, 0.16, 0.52, 0.22, 0.07, 0],
+  hardRide: [0.02, 0.1, 0.42, 0.3, 0.14, 0.02],
+  elliptical: [0, 0.12, 0.62, 0.22, 0.04, 0],
+  spin: [0, 0.08, 0.48, 0.3, 0.12, 0.02],
+  hiit: [0.03, 0.12, 0.17, 0.27, 0.3, 0.11],
+  walk: [0.55, 0.38, 0.07, 0, 0, 0],
+};
+
+/** Minutes in each zone for a [dur]-minute session, [noHr] of them without heart rate. */
+function zoneSplit(dur, profile, noHr = 0) {
+  const shares = profile.map((p) => p * between(0.8, 1.2));
+  const total = shares.reduce((a, b) => a + b, 0);
+  return { zones: shares.map((p) => ((dur - noHr) * p) / total), noHr };
 }
 
-/** Average and peak bpm for a split (minutes without heart rate don't count). */
+/** Average and peak bpm (minutes without heart rate don't count). */
 function hrStats(hr) {
-  const withHr = hr.below + hr.zone2 + hr.zone3;
+  const withHr = hr.zones.reduce((a, b) => a + b, 0);
   if (withHr < 1) return null;
-  const avg = Math.round((hr.below * 102 + hr.zone2 * 124 + hr.zone3 * 148) / withHr);
-  const peak = Math.min(MAX_HR - 1, Math.round(hr.zone3 > 0 ? 156 + (hr.zone3 / withHr) * 26 + between(0, 6) : 126 + between(0, 6)));
-  return { avg, peak };
+  const avg = Math.round(hr.zones.reduce((a, m, i) => a + m * ZONE_MID_BPM[i], 0) / withHr);
+  const top = hr.zones.reduce((k, m, i) => (m >= 0.5 ? i : k), 0);
+  return { avg, peak: Math.round(ZONE_MID_BPM[top] + between(3, 9)) };
 }
 
 function buildDay(key, kinds, { strong = false, noHrWalk = false, dropout = false, bigLift = false } = {}) {
@@ -151,46 +167,39 @@ function buildDay(key, kinds, { strong = false, noHrWalk = false, dropout = fals
       const dur = tempo ? between(40, 50) : strong ? between(60, 70) : between(48, 62);
       const pace = tempo ? between(300, 330) : between(400, 440);
       const km = (dur * 60) / pace;
-      let hr;
-      if (tempo) {
-        const below = between(3, 5);
-        hr = zoneSplit(dur, below, dur - below - between(7, 11));
-      } else {
-        // dropout: the chest strap lost contact for 12 minutes.
-        hr = zoneSplit(dur, between(3, 6), between(1, 4), dropout ? 12 : 0);
-      }
+      // dropout: the chest strap lost contact for 12 minutes of an easy run.
+      const hr = zoneSplit(dur, tempo ? PROFILE.tempo : PROFILE.easy, !tempo && dropout ? 12 : 0);
       add({ start, durationMin: dur, exerciseType: 56, type: 'running', source: PKG.garmin, recordingMethod: 'active', distanceM: km * 1000, laps: true, hr });
       // Google Fit mirrors the Garmin run, without distance of its own.
       const f = (dur - 1.5) / dur;
-      add({ start: start + 60000, durationMin: dur - 1.5, exerciseType: 56, type: 'running', source: PKG.fit, recordingMethod: 'automatic', hr: { below: hr.below * f, zone2: hr.zone2 * f, zone3: hr.zone3 * f, noHr: hr.noHr * f } });
+      add({ start: start + 60000, durationMin: dur - 1.5, exerciseType: 56, type: 'running', source: PKG.fit, recordingMethod: 'automatic', hr: { zones: hr.zones.map((m) => m * f), noHr: hr.noHr * f } });
       steps += Math.round(km * 1300);
     }
     if (kind === 'longride') {
       const start = at(key, 6, Math.round(between(15, 45)));
-      const dur = between(85, 110);
-      add({ start, durationMin: dur, exerciseType: 8, type: 'biking', source: PKG.garmin, recordingMethod: 'active', distanceM: (dur / 60) * 24000, hr: zoneSplit(dur, between(6, 10), strong ? between(22, 26) : between(3, 7)) });
+      const dur = between(80, 100);
+      add({ start, durationMin: dur, exerciseType: 8, type: 'biking', source: PKG.garmin, recordingMethod: 'active', distanceM: (dur / 60) * 24000, hr: zoneSplit(dur, strong ? PROFILE.hardRide : PROFILE.ride) });
     }
     if (kind === 'z2extra') {
       const dur = between(55, 65);
-      add({ start: at(key, 18, Math.round(between(30, 50))), durationMin: dur, exerciseType: 25, type: 'elliptical', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, between(2, 4), between(1, 3)) });
+      add({ start: at(key, 18, Math.round(between(30, 50))), durationMin: dur, exerciseType: 25, type: 'elliptical', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, PROFILE.elliptical) });
     }
     if (kind === 'z2spin') {
       const dur = between(55, 65);
-      add({ start: at(key, 19, Math.round(between(0, 20))), durationMin: dur, exerciseType: 9, type: 'biking_stationary', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, between(2, 4), between(4, 7)) });
+      add({ start: at(key, 19, Math.round(between(0, 20))), durationMin: dur, exerciseType: 9, type: 'biking_stationary', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, PROFILE.spin) });
     }
     if (kind === 'intervals') {
       const dur = between(28, 32);
-      add({ start: at(key, 18, 45), durationMin: dur, exerciseType: 36, type: 'high_intensity_interval_training', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, 3, dur - 7) });
+      add({ start: at(key, 18, 45), durationMin: dur, exerciseType: 36, type: 'high_intensity_interval_training', source: PKG.garmin, recordingMethod: 'active', hr: zoneSplit(dur, PROFILE.hiit) });
     }
     if (kind === 'walk') {
       const dur = Math.round(between(55, 80));
-      const z2 = between(4, 12);
-      add({ start: at(key, 18, 10), durationMin: dur, exerciseType: 79, type: 'walking', source: PKG.fit, recordingMethod: 'automatic', hr: noHrWalk ? zoneSplit(dur, 0, 0, dur) : zoneSplit(dur, dur - z2, 0) });
+      add({ start: at(key, 18, 10), durationMin: dur, exerciseType: 79, type: 'walking', source: PKG.fit, recordingMethod: 'automatic', hr: zoneSplit(dur, PROFILE.walk, noHrWalk ? dur : 0) });
       steps += 7600;
     }
     if (kind === 'todaywalk') {
       steps = 4380;
-      add({ start: at(key, 8, 45), durationMin: 24, exerciseType: 79, type: 'walking', source: PKG.fit, recordingMethod: 'automatic', hr: zoneSplit(24, 18, 0) });
+      add({ start: at(key, 8, 45), durationMin: 24, exerciseType: 79, type: 'walking', source: PKG.fit, recordingMethod: 'automatic', hr: zoneSplit(24, PROFILE.walk) });
     }
     // The phantom rowing session Fitter writes now and then. The Coach ignores Fitter's own sessions.
     if (kind === 'legs' && rnd() < 0.6) {
@@ -235,7 +244,12 @@ function coachSessions(sessions) {
     const f = dur > 0 ? (dur - overlap) / dur : 0;
     const c = { kind: s.exerciseType === 70 ? 'strength' : 'cardio', counted: r1(dur - overlap), overlap: r1(overlap) };
     if (c.kind === 'strength') c.strength = c.counted;
-    else Object.assign(c, { zone2: r1(s.hr.zone2 * f), zone3: r1(s.hr.zone3 * f), belowZone2: r1(s.hr.below * f), noHr: r1(s.hr.noHr * f) });
+    else {
+      const zones = s.hr.zones.map((m) => m * f);
+      const noHr = s.hr.noHr * f;
+      const load = zones.reduce((a, m, i) => a + m * ZONES.weights[i], 0) + noHr * ZONES.weights[0];
+      Object.assign(c, { load: r1(load), zones: zones.map(r1), noHr: r1(noHr) });
+    }
     out.set(s, c);
   }
   return out;
@@ -257,22 +271,11 @@ function generate(endKey) {
     plan.push({ key, ...buildDay(key, kinds, opts) });
   }
 
-  // Max HR is "estimated" from the hardest recent tempo run: its peak becomes the max.
-  const tempoRuns = plan.filter((d) => d.key >= archiveStart && d.key <= addDays(endKey, -7))
-    .flatMap((d) => d.sessions)
-    .filter((s) => s.source === PKG.garmin && s.exerciseType === 56 && s.hr.zone3 > 20 && s.hrStats);
-  const hardest = tempoRuns.sort((a, b) => b.hrStats.peak - a.hrStats.peak)[0];
-  const zones = { ...ZONES };
-  if (hardest) {
-    hardest.hrStats.peak = MAX_HR;
-    zones.estimatedFrom = { start: hardest.start, type: 'Running', source: hardest.source };
-  }
-
   // Pass 2: the Coach's weeks.
   const weeks = {};
   for (let w = 0; w < COACH_WEEKS; w++) {
     const start = addDays(coachStart, 7 * w);
-    weeks[start] = { start, end: addDays(start, 6), inProgress: start === currentWeek, strength: 0, zone3: 0, zone2: 0, belowZone2: 0, noHr: 0, sessions: {} };
+    weeks[start] = { start, end: addDays(start, 6), inProgress: start === currentWeek, strength: 0, zones: [0, 0, 0, 0, 0, 0], noHr: 0, sessions: {} };
   }
   const coachOf = new Map();
   for (const d of plan) {
@@ -286,22 +289,26 @@ function generate(endKey) {
         node.strength = c.strength;
         wk.strength += c.strength;
       } else {
-        for (const k of ['zone2', 'zone3', 'belowZone2', 'noHr']) {
-          node[k] = c[k];
-          wk[k] += c[k];
-        }
+        Object.assign(node, { load: c.load, zones: c.zones, noHr: c.noHr });
+        c.zones.forEach((m, i) => (wk.zones[i] += m));
+        wk.noHr += c.noHr;
         if (s.hrStats) Object.assign(node, { avgBpm: s.hrStats.avg, peakBpm: s.hrStats.peak, hrSource: PKG.garmin });
       }
       wk.sessions[safe(s.id)] = node;
     }
   }
   for (const wk of Object.values(weeks)) {
-    for (const k of ['strength', 'zone3', 'zone2', 'belowZone2', 'noHr']) wk[k] = r1(wk[k]);
-    wk.met = { strength: wk.strength >= TARGETS.strength, zone3: wk.zone3 >= TARGETS.zone3, zone2: wk.zone2 >= TARGETS.zone2 };
-    wk.allMet = wk.met.strength && wk.met.zone3 && wk.met.zone2;
+    wk.strength = r1(wk.strength);
+    wk.zones = wk.zones.map(r1);
+    wk.noHr = r1(wk.noHr);
+    // zoneLoad[0] carries the no-heart-rate time at zone 0's weight; the load is their sum.
+    wk.zoneLoad = wk.zones.map((m, i) => r1((m + (i === 0 ? wk.noHr : 0)) * ZONES.weights[i]));
+    wk.cardio = r1(wk.zoneLoad.reduce((a, b) => a + b, 0));
+    wk.met = { strength: wk.strength >= TARGETS.strength, cardio: wk.cardio >= TARGETS.cardio };
+    wk.allMet = wk.met.strength && wk.met.cardio;
     if (!Object.keys(wk.sessions).length) delete wk.sessions; // Firebase drops empty nodes
   }
-  // Weeks in a row with all three minimums met, counting back; this week counts only once met.
+  // Weeks in a row with both minimums met, counting back; this week counts only once met.
   let streakWeeks = 0;
   for (const [i, key] of Object.keys(weeks).sort().reverse().entries()) {
     if (weeks[key].allMet) streakWeeks++;
@@ -537,9 +544,7 @@ function generate(endKey) {
       PASSIVE_ENERGY_NEET: { type: 'long', value: 90 },
       COACH_ENABLED: { type: 'bool', value: true },
       COACH_TARGET_STRENGTH_MIN: { type: 'long', value: TARGETS.strength },
-      COACH_TARGET_ZONE3_MIN: { type: 'long', value: TARGETS.zone3 },
-      COACH_TARGET_ZONE2_MIN: { type: 'long', value: TARGETS.zone2 },
-      COACH_MAX_HR: { type: 'long', value: 0 },
+      COACH_TARGET_CARDIO_MIN: { type: 'long', value: TARGETS.cardio },
       COACH_REMINDER_ENABLED: { type: 'bool', value: true },
       COACH_NUDGE_MINUTES: { type: 'long', value: 1080 },
       APP_COLOR_THEME: { type: 'string', value: 'CYAN' },
@@ -551,7 +556,7 @@ function generate(endKey) {
       enabled: true,
       hrAccess: true,
       targets: TARGETS,
-      zones,
+      zones: ZONES,
       streakWeeks,
       currentWeek,
       weeks,
@@ -589,7 +594,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 writeFileSync(join(here, 'seed.json'), JSON.stringify(out, null, 1) + '\n');
 const user = out.fitter[OWNER_UID];
 const days = Object.keys(user.days);
-console.log(`seed.json: days ${days[0]} .. ${days[days.length - 1]} (${days.length}); coach weeks ${Object.keys(user.coach.weeks).length}, streak ${user.coach.streakWeeks}, max HR ${user.coach.zones.maxHr} (${user.coach.zones.zone2From}/${user.coach.zones.zone3From})`);
+console.log(`seed.json: days ${days[0]} .. ${days[days.length - 1]} (${days.length}); coach weeks ${Object.keys(user.coach.weeks).length}, streak ${user.coach.streakWeeks}`);
 for (const [k, w] of Object.entries(user.coach.weeks).reverse()) {
-  console.log(`  ${k}  strength ${String(w.strength).padStart(5)}  z3+ ${String(w.zone3).padStart(5)}  z2 ${String(w.zone2).padStart(5)}  easy ${String(w.belowZone2).padStart(5)}  noHR ${String(w.noHr).padStart(5)}  ${w.allMet ? 'all met' : Object.entries(w.met).filter(([, v]) => !v).map(([n]) => 'missed ' + n).join(', ')}  (${Object.keys(w.sessions || {}).length} sessions)`);
+  console.log(`  ${k}  strength ${String(w.strength).padStart(5)}  cardio ${String(w.cardio).padStart(5)}  zones [${w.zones.join(', ')}]  noHR ${String(w.noHr).padStart(4)}  ${w.allMet ? 'all met' : Object.entries(w.met).filter(([, v]) => !v).map(([n]) => 'missed ' + n).join(', ')}  (${Object.keys(w.sessions || {}).length} sessions)`);
 }

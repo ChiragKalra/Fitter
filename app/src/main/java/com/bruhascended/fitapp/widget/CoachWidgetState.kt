@@ -55,8 +55,7 @@ internal object CoachWidgetStateLoader {
                     label = context.getString(
                         when (b.bucket) {
                             TrainingBucket.STRENGTH -> R.string.coach_widget_strength
-                            TrainingBucket.ZONE3 -> R.string.coach_widget_zone3
-                            TrainingBucket.ZONE2 -> R.string.coach_widget_zone2
+                            TrainingBucket.CARDIO -> R.string.coach_widget_cardio
                         }
                     ),
                     value = context.getString(

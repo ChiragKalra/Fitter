@@ -34,9 +34,7 @@ object PreferencesKeys {
         PASSIVE_ENERGY_NEET(PreferencesKeys.PASSIVE_ENERGY_NEET),
         COACH_NUDGE_MINUTES(PreferencesKeys.COACH_NUDGE_MINUTES),
         COACH_TARGET_STRENGTH_MIN(PreferencesKeys.COACH_TARGET_STRENGTH_MIN),
-        COACH_TARGET_ZONE3_MIN(PreferencesKeys.COACH_TARGET_ZONE3_MIN),
-        COACH_TARGET_ZONE2_MIN(PreferencesKeys.COACH_TARGET_ZONE2_MIN),
-        COACH_MAX_HR(PreferencesKeys.COACH_MAX_HR),
+        COACH_TARGET_CARDIO_MIN(PreferencesKeys.COACH_TARGET_CARDIO_MIN),
     }
 
     val GOAL_CALORIE_NET = intPreferencesKey("GOAL_CALORIE_NET")
@@ -128,17 +126,8 @@ object PreferencesKeys {
     /** Weekly minimum of hypertrophy (strength) training, in minutes. Default 120. */
     val COACH_TARGET_STRENGTH_MIN = longPreferencesKey("COACH_TARGET_STRENGTH_MIN")
 
-    /** Weekly minimum of zone 3+ cardio, in minutes. Default 60. */
-    val COACH_TARGET_ZONE3_MIN = longPreferencesKey("COACH_TARGET_ZONE3_MIN")
-
-    /** Weekly minimum of zone 2 cardio, in minutes. Default 240. */
-    val COACH_TARGET_ZONE2_MIN = longPreferencesKey("COACH_TARGET_ZONE2_MIN")
-
-    /**
-     * Max heart rate the zones are derived from, in bpm. Absent or 0 means automatic: the higher
-     * of a typical default and the hardest effort seen in Health Connect.
-     */
-    val COACH_MAX_HR = longPreferencesKey("COACH_MAX_HR")
+    /** Weekly minimum of zone-weighted cardio load, in minutes. Default 360. See CardioZones. */
+    val COACH_TARGET_CARDIO_MIN = longPreferencesKey("COACH_TARGET_CARDIO_MIN")
 
     /** Whether the Thursday/Saturday behind-pace check may notify. */
     val COACH_REMINDER_ENABLED = booleanPreferencesKey("COACH_REMINDER_ENABLED")

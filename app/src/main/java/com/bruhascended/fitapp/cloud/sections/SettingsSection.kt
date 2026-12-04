@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The user's settings at `settings`: goals, reminder times, the coach's weekly minimums and max HR,
+ * The user's settings at `settings`: goals, reminder times, the coach's weekly minimums,
  * the dashboard layout, theme and units.
  *
  * An explicit ALLOWLIST, not "every key": some preferences describe this device and must never be
@@ -49,9 +49,8 @@ internal object SettingsSection : RootSection {
             L(REMINDER_BREAKFAST_MINUTES), L(REMINDER_SNACK_MINUTES),
             B(SCORE_REMINDER_ENABLED), L(SCORE_REMINDER_MINUTES),
             // coach
-            B(COACH_ENABLED), L(COACH_TARGET_STRENGTH_MIN), L(COACH_TARGET_ZONE3_MIN),
-            L(COACH_TARGET_ZONE2_MIN), L(COACH_MAX_HR), B(COACH_REMINDER_ENABLED),
-            L(COACH_NUDGE_MINUTES),
+            B(COACH_ENABLED), L(COACH_TARGET_STRENGTH_MIN), L(COACH_TARGET_CARDIO_MIN),
+            B(COACH_REMINDER_ENABLED), L(COACH_NUDGE_MINUTES),
             // appearance and layout
             S(DASHBOARD_SECTION_ORDER), S(DASHBOARD_SECTION_HIDDEN), S(DASHBOARD_SECTION_WIDTHS),
             S(DASHBOARD_SECTION_HEIGHTS), S(DASHBOARD_GRID_SIZE), S(APP_COLOR_THEME),

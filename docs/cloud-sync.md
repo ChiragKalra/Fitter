@@ -43,7 +43,7 @@ Google Fit, Strava, Fitter itself).
 
 | Path | Content |
 |---|---|
-| `sessions/{id}` | Every exercise session in full. `start`, `end`, `startIso`, `endIso`, `durationMin`, `exerciseType` (androidx int), `type` (e.g. `running`, `strength_training`, `walking`), `source` (package), `title`, `notes`, `recordingMethod` (`active` / `automatic` / `manual` / `unknown`), `segments[]`, `laps[]`. For runs only: `distanceM` and `paceSecPerKm`. Plus `coach`, how the weekly Coach counted it in minutes: `{ kind: strength\|cardio, counted, strength?, zone2?, zone3?, belowZone2?, noHr? }`; absent for sessions the Coach ignores (Fitter's own). |
+| `sessions/{id}` | Every exercise session in full. `start`, `end`, `startIso`, `endIso`, `durationMin`, `exerciseType` (androidx int), `type` (e.g. `running`, `strength_training`, `walking`), `source` (package), `title`, `notes`, `recordingMethod` (`active` / `automatic` / `manual` / `unknown`), `segments[]`, `laps[]`. For runs only: `distanceM` and `paceSecPerKm`. Plus `coach`, how the weekly Coach counted it in minutes: `{ kind: strength\|cardio, counted, strength?, load?, zones?[6], noHr? }`; absent for sessions the Coach ignores (Fitter's own). |
 | `nutrition/{id}` | Every nutrition record in full: `time`, `iso`, `end`, `name`, `mealType`, `source`, and `nutrients` with every nutrient Health Connect holds (e.g. `energyKcal`, `proteinG`, `totalCarbohydrateG`, `totalFatG`, `sugarG`, `sodiumG`…). |
 | `weight/{id}` | `time`, `iso`, `kg`, `source`. |
 | `hourly/{HH}/all` | Health Connect's own **de-duplicated** totals for that local hour: `steps`, `distanceM`, `totalKcal`, `activeKcal`. This is the best single "real" number, because Health Connect resolves overlaps between apps by your data-source priority. |
@@ -64,24 +64,25 @@ Steps, distance and calories are hourly, not the raw ~1,500 intervals a day.
 
 ## `coach`: weekly training minimums
 
-Three weekly minimums: hypertrophy (strength) training, zone 3+ cardio and zone 2 cardio. Up to
+Two weekly minimums: hypertrophy (strength) training, and zone-weighted cardio load. Up to
 `targets.stretch` × each minimum still adds benefit. Weeks run Monday to Sunday, local time, and a
-workout counts toward the week it started in. Zone minutes are time-in-zone from heart rate during
-non-strength workouts, using Garmin's default zones (zone 2 = 60–70% of max HR, zone 3+ = 70%+).
-Overlapping workouts from different apps are counted once. Durations are minutes, one decimal.
+workout counts toward the week it started in. Cardio load is time in fixed heart-rate zones during
+non-strength workouts, each minute weighted by its zone: Z0 < 100 bpm ×0.25, Z1 100–119 ×0.5,
+Z2 120–139 ×1, Z3 140–159 ×2, Z4 160–179 ×3, Z5 ≥ 180 ×4. Cardio time with no heart rate counts as
+Z0. Overlapping workouts from different apps are counted once. Durations are minutes, one decimal;
+zone arrays have six entries, index = zone.
 
 | Path | Content |
 |---|---|
 | `updatedAt`, `today` | When Health Connect was last read (ms), and the phone's date at upload. |
-| `enabled`, `hrAccess` | Coach switched on; whether heart rate could be read (if not, cardio lands in `noHr`). |
-| `targets` | `strength`, `zone3`, `zone2` (minutes per week), `stretch` (2). |
-| `zones` | `maxHr`, `maxHrSource` (`manual` \| `estimated` \| `default`), `zone2From`, `zone3From` (bpm), and `estimatedFrom` `{ start, type, source, title? }` when estimated. |
-| `streakWeeks` | Weeks in a row with all three minimums met; the current week joins once met. |
+| `enabled`, `hrAccess` | Coach switched on; whether heart rate could be read (if not, all cardio counts as Z0). |
+| `targets` | `strength`, `cardio` (minutes per week; cardio is weighted load), `stretch` (2). |
+| `zones` | `floors` `[100,120,140,160,180]` (zone *i* > 0 starts at `floors[i-1]`), `weights` `[0.25,0.5,1,2,3,4]`. |
+| `streakWeeks` | Weeks in a row with both minimums met; the current week joins once met. |
 | `currentWeek` | Monday of the current week, `yyyy-MM-dd`. |
-| `weeks/{monday}` | `start`, `end`, `inProgress`, `strength`, `zone3`, `zone2`, `belowZone2`, `noHr`, `met` `{ strength, zone3, zone2 }`, `allMet`, and `sessions/{id}`: `start`, `end`, `startIso`, `day`, `exerciseType`, `type`, `source`, `title`, `kind`, `counted`, `overlap`, `strength` or `zone2`/`zone3`/`belowZone2`/`noHr`, `avgBpm`, `peakBpm`, `hrSource`. |
+| `weeks/{monday}` | `start`, `end`, `inProgress`, `strength`, `cardio` (load), `zones` (clock minutes per zone, heart rate known), `zoneLoad` (load per zone; `zoneLoad[0]` includes no-HR time; sums to `cardio`), `noHr`, `met` `{ strength, cardio }`, `allMet`, and `sessions/{id}`: `start`, `end`, `startIso`, `day`, `exerciseType`, `type`, `source`, `title`, `kind`, `counted`, `overlap`, `strength` or `load`/`zones`/`noHr`, `avgBpm`, `peakBpm`, `hrSource`. |
 
-Every week is re-zoned under the current max HR on each upload, so past weeks change if the max HR
-does. Up to 26 weeks are kept.
+Up to 26 weeks are kept.
 
 ## Journal
 

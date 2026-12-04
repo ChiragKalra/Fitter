@@ -87,7 +87,7 @@
             android:layout_width="76dp"
             android:layout_height="wrap_content"
             android:maxLines="1"
-            android:text="Zone 3+"
+            android:text="Cardio load"
             android:textColor="@color/coach_widget_on_surface"
             android:textSize="12sp" />
 
@@ -102,47 +102,7 @@
             <View
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="0.58"
-                android:background="@drawable/widget_coach_bar_done" />
-        </LinearLayout>
-
-        <TextView
-            android:layout_width="84dp"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:paddingLeft="8dp"
-            android:text="1h 10m / 1h"
-            android:textColor="@color/coach_widget_counted"
-            android:textSize="12sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:layout_width="76dp"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:text="Zone 2"
-            android:textColor="@color/coach_widget_on_surface"
-            android:textSize="12sp" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="6dp"
-            android:layout_weight="1"
-            android:background="@drawable/widget_coach_bar_track"
-            android:orientation="horizontal"
-            android:weightSum="1">
-
-            <View
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="0.26"
+                android:layout_weight="0.35"
                 android:background="@drawable/widget_coach_bar_fill" />
         </LinearLayout>
 
@@ -151,7 +111,7 @@
             android:layout_height="wrap_content"
             android:maxLines="1"
             android:paddingLeft="8dp"
-            android:text="2h 05m / 4h"
+            android:text="4h 10m / 6h"
             android:textColor="@color/coach_widget_on_surface"
             android:textSize="12sp" />
     </LinearLayout>

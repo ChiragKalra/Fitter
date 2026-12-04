@@ -43,9 +43,9 @@ class SessionVolumeCalculatorTest {
             listOf(session("run", 0, 30, 56, garmin)),
             mapOf(garmin to hr),
         ).single()
-        val zones = HrZones(190) // zone 2 from 114, zone 3 from 133
-        assertEquals(20 * min, out.histogram.millisIn(zones, HrZones.Zone.ZONE2))
-        assertEquals(10 * min, out.histogram.millisIn(zones, HrZones.Zone.ZONE3_PLUS))
+        val zones = out.histogram.millisByZone() // 120 bpm is zone 2, 150 is zone 3
+        assertEquals(20 * min, zones[2])
+        assertEquals(10 * min, zones[3])
         assertEquals(0L, out.noHrMillis)
         assertEquals(garmin, out.hrSource)
     }
@@ -78,8 +78,7 @@ class SessionVolumeCalculatorTest {
         assertEquals(60 * min, out[0].countedMillis)
         assertEquals(30 * min, out[1].countedMillis + out[1].overlapMillis)
         assertEquals(20 * min, out[1].countedMillis)
-        val zones = HrZones(190)
-        assertEquals(20 * min, out[1].histogram.millisIn(zones, HrZones.Zone.ZONE2))
+        assertEquals(20 * min, out[1].histogram.millisByZone()[2])
     }
 
     @Test
@@ -103,7 +102,7 @@ class SessionVolumeCalculatorTest {
             mapOf(garmin to everySecond(0, 30, 120), fit to sparseFit),
         ).single()
         assertEquals(garmin, out.hrSource)
-        assertEquals(30 * min, out.histogram.millisIn(HrZones(190), HrZones.Zone.ZONE2))
+        assertEquals(30 * min, out.histogram.millisByZone()[2])
     }
 
     @Test

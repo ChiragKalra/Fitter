@@ -6,12 +6,10 @@
 
     <!-- ── Targets ─────────────────────────────────────────────────────────────────────── -->
     <string name="coach_bucket_strength">Hypertrophy</string>
-    <string name="coach_bucket_zone3">Zone 3+ cardio</string>
-    <string name="coach_bucket_zone2">Zone 2 cardio</string>
+    <string name="coach_bucket_cardio">Cardio load</string>
     <!-- Lower-case names used inside sentences, e.g. "Still to go: zone 2 2h 40m". -->
     <string name="coach_bucket_strength_inline">hypertrophy</string>
-    <string name="coach_bucket_zone3_inline">zone 3+</string>
-    <string name="coach_bucket_zone2_inline">zone 2</string>
+    <string name="coach_bucket_cardio_inline">cardio load</string>
 
     <!-- Durations. %1$d = hours, %2$d = minutes. -->
     <string name="coach_duration_hm">%1$dh %2$02dm</string>
@@ -41,8 +39,8 @@
     <string name="coach_week_range">%1$s – %2$s</string>
     <string name="coach_week_prev">Previous week</string>
     <string name="coach_week_next">Next week</string>
-    <string name="coach_summary_all_met">All three minimums done. The rest is bonus.</string>
-    <string name="coach_summary_progress">%1$d of 3 minimums done</string>
+    <string name="coach_summary_all_met">Both minimums done. The rest is bonus.</string>
+    <string name="coach_summary_progress">%1$d of 2 minimums done</string>
     <string name="coach_summary_past_all_met">Every minimum met</string>
     <!-- %1$s = what was missed, e.g. "zone 2 and hypertrophy". -->
     <string name="coach_summary_past_missed">Missed %1$s</string>
@@ -68,19 +66,21 @@
     <string name="coach_bucket_a11y">%1$s: %2$s of %3$s. %4$s</string>
 
     <string name="coach_hr_missing_title">Zones need heart rate</string>
-    <string name="coach_hr_missing_body">Zone 2 and zone 3+ are worked out from your watch\'s heart rate. Allow Fitter to read it in Health Connect.</string>
+    <string name="coach_hr_missing_body">Cardio load is weighted by your watch\'s heart rate. Without it, every cardio minute counts as zone 0. Allow Fitter to read it in Health Connect.</string>
     <string name="coach_hr_allow">Allow</string>
-    <string name="coach_hr_denied">Heart rate wasn\'t allowed, so cardio can\'t be put into zones.</string>
-    <!-- %1$s = cardio time that was too easy; %2$s = cardio time with no heart rate. -->
-    <string name="coach_uncounted_below">%1$s of cardio was below zone 2.</string>
-    <string name="coach_uncounted_no_hr">%1$s of cardio had no heart rate, so it couldn\'t be zoned.</string>
+    <string name="coach_hr_denied">Heart rate wasn\'t allowed, so all cardio counts as zone 0.</string>
+    <!-- %1$s = cardio time with no heart rate. -->
+    <string name="coach_uncounted_no_hr">%1$s of cardio had no heart rate and counted as zone 0.</string>
+    <!-- Legend under the cardio bar. %1$d = zone, %2$s = time in it. -->
+    <string name="coach_zone_legend">Z%1$d %2$s</string>
+    <!-- Spoken description of one zone in the cardio bar. %1$d = zone, %2$s = time, %3$s = load. -->
+    <string name="coach_zone_a11y">Zone %1$d, %2$s, counts %3$s</string>
 
     <string name="coach_sessions">WORKOUTS</string>
     <string name="coach_sessions_empty">No workouts in Health Connect for this week.</string>
     <string name="coach_session_strength">Hypertrophy %1$s</string>
-    <string name="coach_session_z2">Z2 %1$s</string>
-    <string name="coach_session_z3">Z3+ %1$s</string>
-    <string name="coach_session_easy">easy %1$s</string>
+    <string name="coach_session_load">Load %1$s</string>
+    <string name="coach_session_zone">Z%1$d %2$s</string>
     <string name="coach_session_no_hr">no HR %1$s</string>
     <string name="coach_session_avg_hr">avg %1$d bpm</string>
     <string name="coach_session_duplicate">Same time as another workout, counted once</string>
@@ -89,11 +89,8 @@
     <string name="coach_history">RECENT WEEKS</string>
 
     <!-- Zones footer. -->
-    <string name="coach_zones_line">Zone 2: %1$d–%2$d bpm · zone 3+: %3$d+ bpm</string>
-    <string name="coach_max_hr_manual">Max HR %1$d bpm, set by you.</string>
-    <!-- %2$s = workout name, %3$s = date. -->
-    <string name="coach_max_hr_estimated">Max HR %1$d bpm, from your %2$s on %3$s.</string>
-    <string name="coach_max_hr_default">Max HR %1$d bpm (a default). Set yours from Garmin for exact zones.</string>
+    <string name="coach_zones_line">Zones: Z0 under 100 · Z1 100–119 · Z2 120–139 · Z3 140–159 · Z4 160–179 · Z5 180+ bpm</string>
+    <string name="coach_zones_weights">An hour in each zone counts ¼, ½, 1, 2, 3 or 4 hours of cardio load.</string>
     <string name="coach_open_settings">Targets &amp; zones</string>
     <string name="coach_last_read">Read from Health Connect %1$s</string>
     <string name="coach_never_read">Not read from Health Connect yet</string>
@@ -109,18 +106,17 @@
     <string name="coach_nudge_part">%1$s %2$s</string>
 
     <!-- ── Home-screen widget ────────────────────────────────────────────────────────────── -->
-    <string name="coach_widget_description">Your three weekly training minimums</string>
+    <string name="coach_widget_description">Your weekly hypertrophy and cardio minimums</string>
     <string name="coach_widget_title">This week</string>
     <string name="coach_widget_all_done">All done</string>
     <string name="coach_widget_strength">Hypertrophy</string>
-    <string name="coach_widget_zone3">Zone 3+</string>
-    <string name="coach_widget_zone2">Zone 2</string>
+    <string name="coach_widget_cardio">Cardio load</string>
     <string name="coach_widget_value">%1$s / %2$s</string>
     <string name="coach_widget_empty">Open Fitter to read your week</string>
 
     <!-- ── Settings ──────────────────────────────────────────────────────────────────────── -->
     <string name="settings_section_training_title">Coach</string>
-    <string name="settings_section_training_summary">Weekly minimums, heart-rate zones and the behind-pace reminder</string>
+    <string name="settings_section_training_summary">Weekly minimums, heart-rate access and the behind-pace reminder</string>
     <string name="coach_settings_category_general">Coach</string>
     <string name="coach_settings_enabled_title">Weekly coach</string>
     <string name="coach_settings_enabled_summary_on">The tab, widget and reminder are on.</string>
@@ -130,18 +126,13 @@
     <!-- %1$s = minimum, %2$s = twice the minimum. -->
     <string name="coach_settings_target_summary">%1$s a week, up to %2$s for extra benefit</string>
     <string name="coach_settings_target_dialog_message">Minutes per week. This is the minimum; up to twice it still adds benefit.</string>
+    <string name="coach_settings_cardio_dialog_message">Zone-weighted minutes per week. An hour in zone 2 counts 60; zone 0 counts 15, zone 1 30, zone 3 120, zone 4 180 and zone 5 240. Up to twice this still adds benefit.</string>
     <string name="coach_settings_target_hint">Minutes</string>
 
-    <string name="coach_settings_category_zones">Heart-rate zones</string>
-    <string name="coach_settings_max_hr_title">Max heart rate</string>
-    <!-- %1$d = max HR, %2$d–%3$d = zone 2, %4$d = zone 3 floor. -->
-    <string name="coach_settings_max_hr_summary_manual">%1$d bpm. Zone 2 is %2$d–%3$d, zone 3+ is %4$d and up.</string>
-    <string name="coach_settings_max_hr_summary_auto">Automatic: %1$d bpm. Zone 2 is %2$d–%3$d, zone 3+ is %4$d and up.</string>
-    <string name="coach_settings_max_hr_dialog_message">Copy it from Garmin Connect (heart rate zones). Leave it empty for automatic: 185 bpm, or your hardest workout\'s peak if that\'s higher.\n\nZones are Garmin\'s defaults: zone 2 is 60–70% of max, zone 3+ is 70% and up.</string>
-    <string name="coach_settings_max_hr_hint">bpm</string>
+    <string name="coach_settings_category_zones">Heart rate</string>
     <string name="coach_settings_hr_access_title">Heart-rate access</string>
-    <string name="coach_settings_hr_access_on">Allowed. Cardio is put into zones from your watch\'s heart rate.</string>
-    <string name="coach_settings_hr_access_off">Not allowed, so cardio can\'t be put into zones. Tap to allow.</string>
+    <string name="coach_settings_hr_access_on">Allowed. Cardio load is weighted by your watch\'s heart rate.</string>
+    <string name="coach_settings_hr_access_off">Not allowed, so all cardio counts as zone 0. Tap to allow.</string>
 
     <string name="coach_settings_category_reminders">Reminder</string>
     <string name="coach_settings_nudge_title">Behind-pace check, Thu &amp; Sat</string>

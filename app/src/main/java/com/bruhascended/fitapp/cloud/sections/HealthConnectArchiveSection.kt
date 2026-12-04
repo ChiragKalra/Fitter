@@ -109,12 +109,10 @@ internal object HealthConnectArchiveSection : DaySection, UploadAware {
         }
 
         // ---- sessions ----
-        // How the weekly Coach counted each workout, under the zones in force right now.
-        val coach = context.coachRepository().let { repo ->
-            val setup = WeeklyCoach.zoneSetup(repo.manualMaxHrBlocking(), repo.allSessionsBlocking())
-            repo.sessionsInRangeBlocking(start.toEpochMilli(), end.toEpochMilli())
-                .associate { it.hcId to WeeklyCoach.count(it, setup.zones) }
-        }
+        // How the weekly Coach counted each workout.
+        val coach = context.coachRepository()
+            .sessionsInRangeBlocking(start.toEpochMilli(), end.toEpochMilli())
+            .associate { it.hcId to WeeklyCoach.count(it) }
         for (s in client.readAll(ExerciseSessionRecord::class, range)) {
             val startMs = s.startTime.toEpochMilli()
             val key = CloudKeys.day(startMs)

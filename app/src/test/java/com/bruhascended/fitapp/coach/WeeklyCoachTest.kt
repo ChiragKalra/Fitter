@@ -53,14 +53,28 @@ class WeeklyCoachTest {
         noHrMillis = noHrMin * min,
     )
 
+    private fun snap(rows: List<CoachSession>, now: Long, targets: WeeklyTargets = WeeklyTargets()) =
+        WeeklyCoach.snapshot(rows, targets, now, hrAccess = true, lastEvaluatedMillis = 0)
+
     @Test
-    fun `zones match Garmin's default boundaries`() {
-        val z = HrZones(190)
-        assertEquals(114, z.zone2FromBpm)
-        assertEquals(133, z.zone3FromBpm)
-        assertEquals(HrZones.Zone.BELOW_ZONE2, z.bucketOf(113))
-        assertEquals(HrZones.Zone.ZONE2, z.bucketOf(132))
-        assertEquals(HrZones.Zone.ZONE3_PLUS, z.bucketOf(133))
+    fun `zones are fixed 20 bpm bands from 100`() {
+        assertEquals(0, CardioZones.zoneOf(99))
+        assertEquals(1, CardioZones.zoneOf(100))
+        assertEquals(1, CardioZones.zoneOf(119))
+        assertEquals(2, CardioZones.zoneOf(120))
+        assertEquals(3, CardioZones.zoneOf(159))
+        assertEquals(4, CardioZones.zoneOf(160))
+        assertEquals(5, CardioZones.zoneOf(180))
+        assertEquals(5, CardioZones.zoneOf(205))
+    }
+
+    @Test
+    fun `an hour in each zone counts a quarter, half, 1, 2, 3 and 4 hours`() {
+        val hour = 60 * min
+        assertEquals(
+            listOf(15 * min, 30 * min, 60 * min, 120 * min, 180 * min, 240 * min),
+            (0 until CardioZones.COUNT).map { CardioZones.weightedMillis(it, hour) },
+        )
     }
 
     @Test
@@ -73,26 +87,37 @@ class WeeklyCoachTest {
     }
 
     @Test
-    fun `a week totals each bucket and knows which minimums are met`() {
+    fun `the cardio bar is weighted load and no heart rate counts as zone 0`() {
         val rows = listOf(
-            row("gym1", at(1, 7), 70, SessionKind.STRENGTH),
-            row("gym2", at(3, 7), 60, SessionKind.STRENGTH),
-            row("run", at(2, 18), 50, SessionKind.CARDIO, mapOf(120 to 30 * min, 150 to 15 * min, 100 to 5 * min)),
-            row("walk", at(4, 18), 30, SessionKind.CARDIO, noHrMin = 30),
+            row("gym", at(1, 7), 130, SessionKind.STRENGTH),
+            // 30 min Z2 (30) + 15 min Z3 (30) + 20 min Z1 (10) + 8 min Z0 (2)
+            row("run", at(2, 18), 73, SessionKind.CARDIO, mapOf(125 to 30 * min, 150 to 15 * min, 110 to 20 * min, 90 to 8 * min)),
+            // 40 min with no heart rate counts as zone 0: 10
+            row("walk", at(3, 18), 40, SessionKind.CARDIO, noHrMin = 40),
         )
-        val snap = WeeklyCoach.snapshot(rows, WeeklyTargets(), manualMaxHr = 190, nowMillis = at(4, 20),
-            hrAccess = true, lastEvaluatedMillis = 0)
-        val week = snap.currentWeek
+        val week = snap(rows, at(4, 20)).currentWeek
         assertEquals(130 * min, week.strength.doneMillis)
-        assertEquals(15 * min, week.zone3.doneMillis)
-        assertEquals(30 * min, week.zone2.doneMillis)
-        assertEquals(5 * min, week.belowZone2Millis)
-        assertEquals(30 * min, week.noHrMillis)
         assertTrue(week.strength.minimumMet)
         assertEquals(10 * min, week.strength.bonusMillis)
-        assertFalse(week.zone2.minimumMet)
+
+        assertEquals(82 * min, week.cardio.doneMillis)
+        assertEquals(listOf(8 * min, 20 * min, 30 * min, 15 * min, 0L, 0L), week.zoneMillis)
+        assertEquals(listOf(12 * min, 10 * min, 30 * min, 30 * min, 0L, 0L), week.zoneLoadMillis)
+        assertEquals(40 * min, week.noHrMillis)
+        assertFalse(week.cardio.minimumMet)
         assertEquals(1, week.metCount)
-        assertEquals(30f / 480f, week.zone2.fractionOfStretch, 0.0001f)
+        assertEquals(82f / 720f, week.cardio.fractionOfStretch, 0.0001f)
+
+        val run = week.sessions.first { it.row.hcId == "run" }
+        assertEquals(72 * min, run.loadMillis)
+    }
+
+    @Test
+    fun `the old 4 hours of zone 2 plus 1 hour of zone 3 meets the 6 hour cardio minimum exactly`() {
+        val rows = listOf(row("c", at(1, 7), 300, SessionKind.CARDIO, mapOf(130 to 240 * min, 150 to 60 * min)))
+        val cardio = snap(rows, at(6, 20)).currentWeek.cardio
+        assertEquals(360 * min, cardio.doneMillis)
+        assertTrue(cardio.minimumMet)
     }
 
     @Test
@@ -100,7 +125,7 @@ class WeeklyCoachTest {
         fun fullWeek(prefix: String, monday: Long) = listOf(
             row("$prefix-g", monday, 120, SessionKind.STRENGTH),
             row("$prefix-c", monday + 3 * 3_600_000L, 300, SessionKind.CARDIO,
-                mapOf(120 to 240 * min, 150 to 60 * min)),
+                mapOf(130 to 240 * min, 150 to 60 * min)),
         )
         val thisWeek = at(30, 6, Calendar.NOVEMBER)
         val lastWeek = CoachTime.addWeeks(CoachTime.weekStart(thisWeek), -1) + 6 * 3_600_000L
@@ -109,57 +134,26 @@ class WeeklyCoachTest {
         val history = fullWeek("w1", lastWeek) + fullWeek("w2", twoAgo) +
             row("w3", threeAgo, 30, SessionKind.STRENGTH)
 
-        val inProgress = WeeklyCoach.snapshot(history, WeeklyTargets(), 190, at(2, 12), true, 0)
+        val inProgress = snap(history, at(2, 12))
         assertEquals(2, inProgress.streakWeeks)
         assertEquals(4, inProgress.weeks.size)
 
-        val met = WeeklyCoach.snapshot(history + fullWeek("w0", thisWeek), WeeklyTargets(), 190, at(2, 12), true, 0)
-        assertEquals(3, met.streakWeeks)
+        assertEquals(3, snap(history + fullWeek("w0", thisWeek), at(2, 12)).streakWeeks)
     }
 
     @Test
     fun `behind pace compares against an even share of each minimum`() {
         val rows = listOf(
             row("gym", at(1, 7), 70, SessionKind.STRENGTH), // 70 of 120: ahead of 4/7 (68.6)
-            row("run", at(2, 18), 60, SessionKind.CARDIO, mapOf(150 to 40 * min, 120 to 20 * min)),
+            row("run", at(2, 18), 60, SessionKind.CARDIO, mapOf(150 to 60 * min)), // load 120 of 360
         )
-        val thursday = WeeklyCoach.snapshot(rows, WeeklyTargets(), 190, at(3, 19), true, 0).currentWeek
-        val behind = WeeklyCoach.behindPace(thursday).map { it.bucket }
-        assertEquals(listOf(TrainingBucket.ZONE2), behind)
+        val thursday = snap(rows, at(3, 19)).currentWeek
+        assertEquals(listOf(TrainingBucket.CARDIO), WeeklyCoach.behindPace(thursday).map { it.bucket })
 
-        val saturday = WeeklyCoach.snapshot(rows, WeeklyTargets(), 190, at(5, 19), true, 0).currentWeek
-        // By Saturday evening six sevenths are due: 40 of 60 zone 3+ minutes is now behind too.
+        val saturday = snap(rows, at(5, 19)).currentWeek
         assertEquals(
-            listOf(TrainingBucket.STRENGTH, TrainingBucket.ZONE3, TrainingBucket.ZONE2),
+            listOf(TrainingBucket.STRENGTH, TrainingBucket.CARDIO),
             WeeklyCoach.behindPace(saturday).map { it.bucket },
         )
-    }
-
-    @Test
-    fun `max HR is typed, else the higher of the default and the hardest peak`() {
-        val easy = row("easy", at(1, 7), 40, SessionKind.CARDIO, mapOf(150 to 40 * min))
-        val hard = row("hard", at(2, 7), 40, SessionKind.CARDIO, mapOf(150 to 20 * min, 192 to 20 * min))
-        val blip = row("blip", at(3, 7), 5, SessionKind.CARDIO, mapOf(210 to 5 * min))
-
-        assertEquals(MaxHrSource.MANUAL, WeeklyCoach.zoneSetup(178, listOf(hard)).source)
-        assertEquals(178, WeeklyCoach.zoneSetup(178, listOf(hard)).zones.maxHr)
-
-        val fromDefault = WeeklyCoach.zoneSetup(null, listOf(easy, blip))
-        assertEquals(MaxHrSource.DEFAULT, fromDefault.source)
-        assertEquals(HrZones.DEFAULT_MAX_HR, fromDefault.zones.maxHr)
-
-        val estimated = WeeklyCoach.zoneSetup(null, listOf(easy, hard, blip))
-        assertEquals(MaxHrSource.ESTIMATED, estimated.source)
-        assertEquals(192, estimated.zones.maxHr)
-        assertEquals("hard", estimated.estimatedFrom?.hcId)
-    }
-
-    @Test
-    fun `changing max HR re-zones stored history`() {
-        val rows = listOf(row("run", at(2, 18), 60, SessionKind.CARDIO, mapOf(130 to 60 * min)))
-        val at190 = WeeklyCoach.snapshot(rows, WeeklyTargets(), 190, at(4, 20), true, 0).currentWeek
-        val at180 = WeeklyCoach.snapshot(rows, WeeklyTargets(), 180, at(4, 20), true, 0).currentWeek
-        assertEquals(60 * min, at190.zone2.doneMillis)
-        assertEquals(60 * min, at180.zone3.doneMillis)
     }
 }

@@ -124,3 +124,23 @@ private fun contrastRatio(a: Color, b: Color): Float {
     val lb = b.luminance() + 0.05f
     return if (la > lb) la / lb else lb / la
 }
+
+/**
+ * Cardio zone colours, zone 0 → 5: one blue hue, light → dark, because the zones are ordered by
+ * intensity. Validated as an ordinal ramp (monotone lightness, visible gaps, lightest step ≥ 2:1
+ * against the surface) on White1000 and Black700. Dark mode flips the anchor so the low zones sit
+ * nearest the dark surface. Deliberately not the theme accent: zones mean the same thing on every
+ * colour theme.
+ */
+private val ZONE_RAMP_LIGHT = listOf(
+    Color(0xFF81B7FF), Color(0xFF5D9CF0), Color(0xFF4483D4),
+    Color(0xFF2B6AB9), Color(0xFF0F519E), Color(0xFF013B7B),
+)
+private val ZONE_RAMP_DARK = listOf(
+    Color(0xFF1757AC), Color(0xFF2370CD), Color(0xFF338CED),
+    Color(0xFF6AABF1), Color(0xFF9DC8F7), Color(0xFFCCE3FD),
+)
+
+@Composable
+internal fun coachZoneColors(): List<Color> =
+    if (MaterialTheme.colors.isLight) ZONE_RAMP_LIGHT else ZONE_RAMP_DARK

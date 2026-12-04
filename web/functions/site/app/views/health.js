@@ -6,7 +6,7 @@ import { h } from '../dom.js';
 import { dayPart, entries, list } from '../data.js';
 import { barChart } from '../charts.js';
 import {
-  decodeKey, exerciseName, fmtDec, fmtHm, fmtInt, fmtKm, fmtMaxDec, fmtMinutes, fmtPace, fmtTime, humanPascal, humanSnake, num,
+  decodeKey, exerciseName, fmtDec, fmtInt, fmtKm, fmtMaxDec, fmtMinutes, fmtPace, fmtTime, humanPascal, humanSnake, num,
   sourceName,
 } from '../format.js';
 import { card, dayEmpty, dayNav, guarded, note, nothingSynced, stat } from './common.js';
@@ -86,15 +86,15 @@ function sessionRow(sess) {
 }
 
 /**
- * What the session gave the Coach's weekly minimums. Absent for sessions the Coach ignores
- * (e.g. ones Fitter wrote itself), and for days archived before the weekly Coach, whose old
- * per-day verdicts no longer mean anything.
+ * What the session gave the Coach's weekly minimums: "Coach: Load 42m · Z1 12m · Z2 20m" or
+ * "Coach: Hypertrophy 57m". Nothing for sessions the Coach ignores (e.g. ones Fitter wrote
+ * itself), or for days archived under an older Coach whose verdicts no longer apply.
  */
 function coachLine(c) {
-  if (!c || typeof c !== 'object' || (c.kind !== 'strength' && c.kind !== 'cardio')) return null;
-  const counted = num(c.counted) ?? 0;
-  if (counted < 0.05) return h('span', { class: 'verdict muted' }, 'Coach: overlaps another session — counted once');
-  return h('span', { class: 'verdict' }, `Coach: ${breakdownText(c) || fmtHm(counted)}`);
+  const text = breakdownText(c);
+  if (!text) return null;
+  if ((num(c.counted) ?? 0) < 0.05) return h('span', { class: 'verdict muted' }, 'Coach: overlaps another session — counted once');
+  return h('span', { class: 'verdict' }, `Coach: ${text}`);
 }
 
 function sourcesCard(totals) {

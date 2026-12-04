@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -39,8 +41,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -266,13 +272,96 @@ private fun TargetBlock(row: TargetRow) {
             )
         }
         Spacer(Modifier.height(6.dp))
-        TargetBar(fraction = row.fraction, minimumMet = row.minimumMet)
+        if (row.segments.isEmpty()) {
+            TargetBar(fraction = row.fraction, minimumMet = row.minimumMet)
+        } else {
+            ZoneBar(segments = row.segments)
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             text = row.caption,
             fontSize = 12.sp,
             color = if (row.minimumMet) coachCounted() else MaterialTheme.colors.onSurface.copy(alpha = 0.6f),
         )
+        if (row.legend.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            ZoneLegendRow(row.legend)
+        }
+    }
+}
+
+/**
+ * The cardio bar: 0 → 2× of the minimum, stacked by zone (zone 0 first, lightest), with the
+ * minimum ticked at the middle. Segments are separated by a 2dp surface gap so neighbouring blues
+ * never merge, and the whole bar is clipped to the rounded track.
+ */
+@Composable
+private fun ZoneBar(segments: List<Float>) {
+    val track = MaterialTheme.colors.onSurface.copy(alpha = 0.08f)
+    val tick = MaterialTheme.colors.onSurface.copy(alpha = 0.45f)
+    val colors = coachZoneColors()
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+    ) {
+        val r = CornerRadius(size.height / 2, size.height / 2)
+        val gap = 2.dp.toPx()
+        val clip = Path().apply {
+            addRoundRect(RoundRect(Rect(Offset.Zero, size), r))
+        }
+        clipPath(clip) {
+            drawRect(color = track)
+            var x = 0f
+            segments.forEachIndexed { zone, f ->
+                val w = size.width * f
+                if (w <= 0f) return@forEachIndexed
+                drawRect(
+                    color = colors[zone],
+                    topLeft = Offset(x, 0f),
+                    size = Size((w - gap).coerceAtLeast(1f), size.height),
+                )
+                x += w
+            }
+        }
+        val mid = size.width * 0.5f
+        drawLine(
+            color = tick,
+            start = Offset(mid, -2.dp.toPx()),
+            end = Offset(mid, size.height + 2.dp.toPx()),
+            strokeWidth = 2.dp.toPx(),
+        )
+    }
+}
+
+/** Swatch + text per zone. Text stays in the normal ink; the swatch alone carries the colour. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ZoneLegendRow(items: List<ZoneLegend>) {
+    val colors = coachZoneColors()
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items.forEach { item ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.semantics { contentDescription = item.description },
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(colors[item.zone])
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = item.label,
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
+                )
+            }
+        }
     }
 }
 
@@ -489,7 +578,7 @@ private fun MiniBar(fraction: Float, met: Boolean) {
 private fun Footer(state: CoachUiState, onOpenSettings: () -> Unit) {
     Column(modifier = Modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Caption(state.zonesLine)
-        Caption(state.maxHrLine)
+        Caption(state.weightsLine)
         TextButton(onClick = onOpenSettings, contentPadding = PaddingValues(0.dp)) {
             Text(
                 text = stringResource(R.string.coach_open_settings),

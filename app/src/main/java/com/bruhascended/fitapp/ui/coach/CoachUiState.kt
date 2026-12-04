@@ -23,7 +23,7 @@ internal data class CoachUiState(
     val sessions: List<SessionRow> = emptyList(),
     val history: List<HistoryRow> = emptyList(),
     val zonesLine: String = "",
-    val maxHrLine: String = "",
+    val weightsLine: String = "",
     val lastRead: String = "",
     val problem: String? = null,
 )
@@ -38,6 +38,20 @@ internal data class TargetRow(
     val fraction: Float,
     val minimumMet: Boolean,
     val stretchMet: Boolean,
+    val description: String,
+    /**
+     * Cardio only: each zone's share of the 0 → 2× bar, zone 0 first. When present the bar is
+     * drawn stacked by zone instead of as one fill. Sums to [fraction].
+     */
+    val segments: List<Float> = emptyList(),
+    /** Cardio only: zones with time this week. */
+    val legend: List<ZoneLegend> = emptyList(),
+)
+
+@Immutable
+internal data class ZoneLegend(
+    val zone: Int,
+    val label: String,
     val description: String,
 )
 

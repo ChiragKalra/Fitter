@@ -1,19 +1,19 @@
-// Coach tab: three weekly minimums — hypertrophy, zone 3+ cardio and zone 2 cardio — for one
+// Coach tab: two weekly minimums — hypertrophy minutes and a zone-weighted cardio load — for one
 // Monday–Sunday week, the sessions that fed them, and the recent weeks. Everything comes from the
 // phone's `coach` node, loaded with the base; nothing here judges a session, it only shows the
 // phone's numbers.
 //
-// Bars run from 0 to stretch × the minimum (2× by default), with a mark at the minimum. Their
-// widths are set through the CSSOM (el.style.width), never a style attribute, so the CSP's
-// style-src 'self' holds.
+// Bars run from 0 to stretch × the minimum (2× by default), with a mark at the minimum. The cardio
+// bar is stacked by heart-rate zone (one sequential ramp, Z0 → Z5). Widths and offsets are set
+// through the CSSOM (el.style.width), never a style attribute, so the CSP's style-src 'self' holds.
 
 import { h, s } from '../dom.js';
 import { setting } from '../data.js';
 import { addDays, fmtDayShort, fmtHm, fmtInt, fmtRelative, fmtTime, num, sourceName, todayKey, weekStart, fmtWeekRange } from '../format.js';
 import { card, chevron, chip, dayEmpty, nothingSynced, sectionLabel } from './common.js';
 import {
-  TARGETS, breakdownText, cardioNotes, isDuplicate, isLive, sessionName, streakText, summaryLine, targetState,
-  targetsOf, weekOf, zonesLine,
+  TARGETS, breakdownText, cardioNotes, cardioSegments, isDuplicate, isLive, sessionName, streakText, summaryLine,
+  targetState, targetsOf, weekOf, zonesLine, zonesOf,
 } from './coach-text.js';
 
 const RECENT = 12;
@@ -29,15 +29,15 @@ export function renderCoach(container, ctx) {
   const coach = base.coach && typeof base.coach === 'object' ? base.coach : null;
   const targets = targetsOf(coach && coach.targets, {
     strength: num(setting(base.settings, 'COACH_TARGET_STRENGTH_MIN')),
-    zone3: num(setting(base.settings, 'COACH_TARGET_ZONE3_MIN')),
-    zone2: num(setting(base.settings, 'COACH_TARGET_ZONE2_MIN')),
+    cardio: num(setting(base.settings, 'COACH_TARGET_CARDIO_MIN')),
   });
+  const zones = zonesOf(coach && coach.zones);
   const weeks = Object.entries(coach && coach.weeks && typeof coach.weeks === 'object' ? coach.weeks : {})
     .filter(([k, w]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && w && typeof w === 'object')
-    .map(([k, w]) => weekOf(k, w, targets))
+    .map(([k, w]) => weekOf(k, w, targets, zones))
     .sort((a, b) => (a.key < b.key ? 1 : -1)); // newest first
   if (!weeks.length) {
-    container.replaceChildren(noWeeks(coach), footer(coach, base));
+    container.replaceChildren(noWeeks(coach), footer(coach, base, zones));
     return;
   }
 
@@ -49,8 +49,8 @@ export function renderCoach(container, ctx) {
   const recentBox = h('div');
   const draw = (focus) => {
     const week = weeks[keys.indexOf(selected)];
-    weekBox.replaceChildren(weekCard(coach, week, targets, keys, today, go), sessionsCard(week, today));
-    recentBox.replaceChildren(recentCard(weeks, targets, today, go));
+    weekBox.replaceChildren(weekCard(coach, week, targets, zones, keys, today, go), sessionsCard(week, today));
+    recentBox.replaceChildren(recentCard(weeks, targets, zones, today, go));
     if (focus === 'prev' || focus === 'next') {
       const btn = weekBox.querySelector(`.week-${focus}`);
       (btn && !btn.disabled ? btn : weekBox.querySelector('.week-title')).focus({ preventScroll: true });
@@ -73,7 +73,7 @@ export function renderCoach(container, ctx) {
     h('div', { class: 'coach-grid' },
       weekBox,
       h('div', { class: 'stack' }, sectionLabel('RECENT WEEKS'), recentBox)),
-    footer(coach, base),
+    footer(coach, base, zones),
   ].filter(Boolean));
   draw();
 }
@@ -82,8 +82,8 @@ function noWeeks(coach) {
   return h('section', { class: 'card empty' },
     h('h2', null, coach ? 'No weeks yet' : 'No Coach data yet'),
     h('p', null, coach && coach.enabled === false
-      ? 'Coach is turned off in Fitter. Turn it on in the app to track three weekly minimums: hypertrophy, zone 3+ and zone 2 cardio.'
-      : 'Open Fitter on your phone. Your weekly minimums (hypertrophy, zone 3+ and zone 2 cardio) appear here after its next upload.'));
+      ? 'Coach is turned off in Fitter. Turn it on in the app to track two weekly minimums: hypertrophy and cardio load.'
+      : 'Open Fitter on your phone. Your weekly minimums (hypertrophy and cardio load) appear here after its next upload.'));
 }
 
 function weekTitle(week, today) {
@@ -96,7 +96,7 @@ function weekTitle(week, today) {
 
 // ---- the selected week ----
 
-function weekCard(coach, week, targets, keys, today, go) {
+function weekCard(coach, week, targets, zones, keys, today, go) {
   const i = keys.indexOf(week.key);
   const newer = i > 0 ? keys[i - 1] : null;
   const older = i < keys.length - 1 ? keys[i + 1] : null;
@@ -114,28 +114,31 @@ function weekCard(coach, week, targets, keys, today, go) {
         h('p', { class: 'week-summary' }, summaryLine(week, today)),
         isNewest && streak > 0 ? chip(streakText(streak), 'streak') : null),
       h('button', { class: 'icon-btn week-next', type: 'button', 'aria-label': 'Next week', disabled: !newer, on: { click: () => go(newer, 'next') } }, chevron('right'))),
-    h('ul', { class: 'targets' }, TARGETS.map((t) => targetRow(t, week, targets, live))),
-    legend(targets.stretch),
+    h('ul', { class: 'targets' }, TARGETS.map((t) => targetRow(t, week, targets, zones, live))),
     notes.length ? h('p', { class: 'note coach-note' }, notes.join(' ')) : null,
     stale ? h('p', { class: 'note' }, `The phone last updated the Coach on ${fmtDayShort(coach.today)}. Open Fitter to bring this week up to date.`) : null);
 }
 
-function targetRow(t, week, targets, live) {
+function targetRow(t, week, targets, zones, live) {
   const st = targetState(week[t.key], targets[t.key], targets.stretch, week.met[t.key], live);
+  const cardio = t.key === 'cardio';
+  const segments = cardio ? cardioSegments(week, zones, st.cap) : null;
   return h('li', { class: `target${st.done ? ' done' : ''}` },
     h('div', { class: 'target-head' },
       h('span', { class: 'target-name' }, t.label),
       h('span', { class: 'target-value' }, st.value)),
-    bar(st),
-    h('div', { class: 'target-caption' }, st.done ? check() : null, st.caption));
+    cardio ? cardioBar(segments, st) : bar(st),
+    h('div', { class: 'target-caption' }, st.done ? check() : null, st.caption),
+    cardio && segments.some((g) => g.time >= 0.5) ? zoneLegend(segments) : null);
 }
 
-/** Track 0 → stretch×; fill up to the minimum, a lighter bonus fill past it, and a tick at the minimum. */
+const pct = (f) => `${(Math.max(0, Math.min(1, f)) * 100).toFixed(2)}%`;
+
+/** Track 0 → stretch×; fill up to the minimum, a lighter fill past it, and a tick at the minimum. */
 function bar(st, cls = '') {
   const fill = h('span', { class: 'tbar-fill' });
   const bonus = h('span', { class: 'tbar-bonus' });
   const mark = h('span', { class: 'tbar-mark' });
-  const pct = (f) => `${(Math.max(0, Math.min(1, f)) * 100).toFixed(2)}%`;
   fill.style.width = pct(st.base);
   bonus.style.left = pct(st.mark);
   bonus.style.width = pct(st.bonus);
@@ -145,11 +148,28 @@ function bar(st, cls = '') {
   return h('div', { class: `tbar ${cls}`.trim(), 'aria-hidden': 'true' }, h('span', { class: 'tbar-track' }, fill, bonus), mark);
 }
 
-function legend(stretch) {
-  return h('div', { class: 'tbar-legend', 'aria-hidden': 'true' },
-    h('span', null, h('span', { class: 'swatch fill' }), 'Toward the minimum'),
-    h('span', null, h('span', { class: 'swatch bonus' }), `Bonus, up to ${fmtInt(stretch)}×`),
-    h('span', null, h('span', { class: 'swatch mark' }), 'Minimum'));
+/**
+ * The cardio load, stacked by zone: each segment is that zone's weighted minutes over
+ * stretch × the minimum, with a 2px surface gap between segments and the tick at the minimum.
+ * Each segment's title reads "Z2 · 40m × 1 = 40m".
+ */
+function cardioBar(segments, st, cls = '') {
+  const parts = segments.filter((g) => g.width > 0).map((g) => {
+    const seg = h('span', { class: `tbar-seg z${g.zone}`, title: g.title });
+    seg.style.left = pct(g.from);
+    seg.style.width = pct(g.width);
+    return seg;
+  });
+  const mark = h('span', { class: 'tbar-mark' });
+  mark.style.left = pct(st.mark);
+  // Hidden from screen readers: the zone legend and the caption say the same in text.
+  return h('div', { class: `tbar cardio ${cls}`.trim(), 'aria-hidden': 'true' }, h('span', { class: 'tbar-track' }, parts), mark);
+}
+
+/** Time in each zone that has any, beside its swatch: "Z1 1h 20m · Z2 40m · Z3 15m". */
+function zoneLegend(segments) {
+  return h('div', { class: 'zone-legend' }, segments.filter((g) => g.time >= 0.5).map((g) => h('span', { class: 'zone-key', title: g.title },
+    h('span', { class: `swatch z${g.zone}`, 'aria-hidden': 'true' }), `Z${g.zone} ${fmtHm(g.time)}`)));
 }
 
 function check() {
@@ -170,11 +190,9 @@ function sessionRow(sess) {
   const counted = num(sess.counted) ?? 0;
   const overlap = num(sess.overlap) ?? 0;
   const day = typeof sess.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(sess.day) ? fmtDayShort(sess.day) : null;
-  const hr = num(sess.avgBpm) !== null
-    ? `avg ${fmtInt(sess.avgBpm)}${num(sess.peakBpm) !== null ? ` · peak ${fmtInt(sess.peakBpm)}` : ''} bpm${typeof sess.hrSource === 'string' && sess.hrSource && sess.hrSource !== sess.source ? ` (${sourceName(sess.hrSource)})` : ''}`
-    : null;
-  const meta = [day, num(sess.start) !== null ? fmtTime(sess.start) : null, sourceName(sess.source), dup ? null : hr].filter(Boolean).join(' · ');
-  const breakdown = dup ? null : breakdownText(sess);
+  const meta = [day, num(sess.start) !== null ? fmtTime(sess.start) : null, sourceName(sess.source)].filter(Boolean).join(' · ');
+  const hr = sess.kind === 'cardio' && num(sess.avgBpm) !== null ? `avg ${fmtInt(sess.avgBpm)} bpm` : null;
+  const breakdown = dup ? null : [breakdownText(sess), hr].filter(Boolean).join(' · ');
   return h('li', { class: `row csession${dup ? ' dup' : ''}` },
     h('div', { class: 'row-main' },
       h('div', { class: 'row-title' }, sessionName(sess)),
@@ -187,21 +205,21 @@ function sessionRow(sess) {
 
 // ---- recent weeks ----
 
-function recentCard(weeks, targets, today, go) {
+function recentCard(weeks, targets, zones, today, go) {
   const selIndex = weeks.findIndex((w) => w.key === selected);
   const all = showAll || selIndex >= RECENT;
   const shown = all ? weeks : weeks.slice(0, RECENT);
   const more = weeks.length > RECENT && !all
-    ? h('button', { class: 'btn text', type: 'button', on: { click: (e) => { showAll = true; e.currentTarget.closest('.recent').replaceWith(recentCard(weeks, targets, today, go)); } } }, `Show all ${weeks.length} weeks`)
+    ? h('button', { class: 'btn text', type: 'button', on: { click: (e) => { showAll = true; e.currentTarget.closest('.recent').replaceWith(recentCard(weeks, targets, zones, today, go)); } } }, `Show all ${weeks.length} weeks`)
     : null;
   return h('section', { class: 'card recent', 'aria-label': 'Recent weeks' },
     h('div', { class: 'wk-grid wk-cols', 'aria-hidden': 'true' },
       h('span', null, 'Week'), TARGETS.map((t) => h('span', null, t.col)), h('span')),
-    h('ul', { class: 'wk-list' }, shown.map((w) => h('li', null, weekRow(w, targets, today, go)))),
+    h('ul', { class: 'wk-list' }, shown.map((w) => h('li', null, weekRow(w, targets, zones, today, go)))),
     more ? h('div', { class: 'wk-more' }, more) : null);
 }
 
-function weekRow(week, targets, today, go) {
+function weekRow(week, targets, zones, today, go) {
   const live = isLive(week, today);
   const thisWeek = weekStart(today);
   const range = fmtWeekRange(week.start, week.end, week.start.slice(0, 4) !== today.slice(0, 4));
@@ -216,18 +234,17 @@ function weekRow(week, targets, today, go) {
     on: { click: () => go(week.key, 'title') },
   },
   h('span', { class: 'wk-range' }, range, sub ? h('span', { class: 'wk-sub' }, sub) : null),
-  states.map(([, st]) => bar(st, 'mini')),
+  states.map(([t, st]) => (t.key === 'cardio' ? cardioBar(cardioSegments(week, zones, st.cap), st, 'mini') : bar(st, 'mini'))),
   h('span', { class: 'wk-status' }, week.allMet ? check() : h('span', { class: 'wk-count' }, `${week.metCount}/${TARGETS.length}`)));
 }
 
 // ---- footer ----
 
-function footer(coach, base) {
-  const zones = coach ? zonesLine(coach.zones) : null;
+function footer(coach, base, zones) {
   const when = num(coach && coach.updatedAt) ?? num(base.meta && base.meta.lastUploadAt);
   const rel = when !== null ? fmtRelative(when) : null;
   return h('div', null,
-    zones ? h('p', { class: 'footer-note' }, zones) : null,
+    h('p', { class: 'footer-note' }, zonesLine(zones)),
     h('p', { class: 'footer-note' },
       rel ? `Last synced ${rel.charAt(0).toLowerCase()}${rel.slice(1)}` : 'No sync time recorded', ' · ', h('a', { href: '#/sync' }, 'Sync details')));
 }

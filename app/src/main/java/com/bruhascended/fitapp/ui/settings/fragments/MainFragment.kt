@@ -24,9 +24,7 @@ import com.bruhascended.fitapp.R
 import com.bruhascended.fitapp.health.HealthConnectPermissions
 import com.bruhascended.fitapp.health.HealthConnectSyncManager
 import com.bruhascended.fitapp.coach.CoachFormat
-import com.bruhascended.fitapp.coach.HrZones
 import com.bruhascended.fitapp.coach.TrainingBucket
-import com.bruhascended.fitapp.coach.WeeklyCoach
 import com.bruhascended.fitapp.coach.WeeklyTargets
 import com.bruhascended.fitapp.repository.CoachRepository
 import com.bruhascended.fitapp.repository.PreferencesKeys
@@ -70,12 +68,10 @@ class MainFragment : PreferenceFragmentCompat() {
         private const val KEY_COACH_ENABLED = "COACH_ENABLED"
         private const val KEY_COACH_REMINDER = "COACH_REMINDER_ENABLED"
         private const val KEY_COACH_BACKGROUND_ROW = "COACH_BACKGROUND_ROW"
-        private const val KEY_COACH_MAX_HR_ROW = "COACH_MAX_HR_ROW"
         private const val KEY_COACH_HR_ACCESS_ROW = "COACH_HR_ACCESS_ROW"
         private val KEY_COACH_TARGET_ROWS = mapOf(
             TrainingBucket.STRENGTH to "COACH_TARGET_STRENGTH_ROW",
-            TrainingBucket.ZONE3 to "COACH_TARGET_ZONE3_ROW",
-            TrainingBucket.ZONE2 to "COACH_TARGET_ZONE2_ROW",
+            TrainingBucket.CARDIO to "COACH_TARGET_CARDIO_ROW",
         )
 
         /**
@@ -665,11 +661,6 @@ class MainFragment : PreferenceFragmentCompat() {
             }
         }
 
-        findPreference<Preference>(KEY_COACH_MAX_HR_ROW)?.setOnPreferenceClickListener {
-            showCoachMaxHrDialog()
-            true
-        }
-
         findPreference<Preference>(KEY_COACH_HR_ACCESS_ROW)?.setOnPreferenceClickListener {
             runCatching { coachHeartRateLauncher.launch(setOf(HealthConnectPermissions.heartRatePermission)) }
                 .onFailure { Log.w("MainFragment", "Heart-rate permission request failed", it) }
@@ -726,9 +717,7 @@ class MainFragment : PreferenceFragmentCompat() {
         lifecycleScope.launch {
             val ctx = context ?: return@launch
             val repo = coachRepository()
-            val (targets, setup) = withContext(Dispatchers.IO) {
-                repo.targetsBlocking() to WeeklyCoach.zoneSetup(repo.manualMaxHrBlocking(), repo.allSessionsBlocking())
-            }
+            val targets = withContext(Dispatchers.IO) { repo.targetsBlocking() }
             val hrGranted = withContext(Dispatchers.IO) {
                 runCatching {
                     HealthConnectClient.getSdkStatus(ctx) == HealthConnectClient.SDK_AVAILABLE &&
@@ -745,15 +734,6 @@ class MainFragment : PreferenceFragmentCompat() {
                     CoachFormat.minutes(ctx, minutes * WeeklyTargets.STRETCH_MULTIPLIER),
                 )
             }
-            val z = setup.zones
-            findPreference<Preference>(KEY_COACH_MAX_HR_ROW)?.summary = getString(
-                if (setup.source == com.bruhascended.fitapp.coach.MaxHrSource.MANUAL) {
-                    R.string.coach_settings_max_hr_summary_manual
-                } else {
-                    R.string.coach_settings_max_hr_summary_auto
-                },
-                z.maxHr, z.zone2FromBpm, z.zone3FromBpm - 1, z.zone3FromBpm,
-            )
             findPreference<Preference>(KEY_COACH_HR_ACCESS_ROW)?.summary = getString(
                 if (hrGranted) R.string.coach_settings_hr_access_on else R.string.coach_settings_hr_access_off
             )
@@ -781,7 +761,13 @@ class MainFragment : PreferenceFragmentCompat() {
             }
             AlertDialog.Builder(ctx)
                 .setTitle(CoachFormat.bucketLabel(ctx, bucket))
-                .setMessage(R.string.coach_settings_target_dialog_message)
+                .setMessage(
+                    if (bucket == TrainingBucket.CARDIO) {
+                        R.string.coach_settings_cardio_dialog_message
+                    } else {
+                        R.string.coach_settings_target_dialog_message
+                    }
+                )
                 .setView(coachDialogInputContainer(input))
                 .setPositiveButton(android.R.string.ok) { _, _ ->
                     val minutes = input.text.toString().trim().toIntOrNull()
@@ -792,47 +778,10 @@ class MainFragment : PreferenceFragmentCompat() {
                     }
                     val updated = when (bucket) {
                         TrainingBucket.STRENGTH -> targets.copy(strengthMinutes = minutes)
-                        TrainingBucket.ZONE3 -> targets.copy(zone3Minutes = minutes)
-                        TrainingBucket.ZONE2 -> targets.copy(zone2Minutes = minutes)
+                        TrainingBucket.CARDIO -> targets.copy(cardioMinutes = minutes)
                     }
                     lifecycleScope.launch {
                         coachRepository().saveTargets(updated)
-                        refreshCoachSummaries()
-                    }
-                }
-                .setNegativeButton(android.R.string.cancel, null)
-                .show()
-        }
-    }
-
-    /** Empty means automatic. */
-    private fun showCoachMaxHrDialog() {
-        lifecycleScope.launch {
-            val ctx = context ?: return@launch
-            val manual = coachRepository().manualMaxHr()
-            if (!isAdded) return@launch
-            val input = EditText(ctx).apply {
-                inputType = InputType.TYPE_CLASS_NUMBER
-                hint = getString(R.string.coach_settings_max_hr_hint)
-                setText(manual?.toString().orEmpty())
-                selectAll()
-            }
-            AlertDialog.Builder(ctx)
-                .setTitle(R.string.coach_settings_max_hr_title)
-                .setMessage(R.string.coach_settings_max_hr_dialog_message)
-                .setView(coachDialogInputContainer(input))
-                .setPositiveButton(android.R.string.ok) { _, _ ->
-                    val raw = input.text.toString().trim()
-                    val bpm = if (raw.isEmpty()) {
-                        null
-                    } else {
-                        raw.toIntOrNull()?.takeIf { it in HrZones.MIN_MAX_HR..HrZones.MAX_MAX_HR } ?: run {
-                            Toast.makeText(ctx, R.string.coach_settings_value_invalid, Toast.LENGTH_LONG).show()
-                            return@setPositiveButton
-                        }
-                    }
-                    lifecycleScope.launch {
-                        coachRepository().saveManualMaxHr(bpm)
                         refreshCoachSummaries()
                     }
                 }

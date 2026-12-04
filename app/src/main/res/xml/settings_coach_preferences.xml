@@ -28,24 +28,12 @@
 
         <Preference
             android:persistent="false"
-            app:key="COACH_TARGET_ZONE3_ROW"
+            app:key="COACH_TARGET_CARDIO_ROW"
             app:summary="@string/coach_settings_loading"
-            app:title="@string/coach_bucket_zone3" />
-
-        <Preference
-            android:persistent="false"
-            app:key="COACH_TARGET_ZONE2_ROW"
-            app:summary="@string/coach_settings_loading"
-            app:title="@string/coach_bucket_zone2" />
+            app:title="@string/coach_bucket_cardio" />
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/coach_settings_category_zones">
-
-        <Preference
-            android:persistent="false"
-            app:key="COACH_MAX_HR_ROW"
-            app:summary="@string/coach_settings_loading"
-            app:title="@string/coach_settings_max_hr_title" />
 
         <Preference
             android:persistent="false"

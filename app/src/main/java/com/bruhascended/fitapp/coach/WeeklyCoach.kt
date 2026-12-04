@@ -3,25 +3,17 @@ package com.bruhascended.fitapp.coach
 import com.bruhascended.db.coach.entities.CoachSession
 import kotlin.math.max
 
-enum class MaxHrSource { MANUAL, ESTIMATED, DEFAULT }
-
-/** The zones in force, and where their max HR came from. */
-data class ZoneSetup(
-    val zones: HrZones,
-    val source: MaxHrSource,
-    /** The session whose peak set the estimate, when [source] is [MaxHrSource.ESTIMATED]. */
-    val estimatedFrom: CoachSession? = null,
-)
-
-/** One stored session, re-zoned under the current [ZoneSetup]. */
+/** One stored session, zoned and weighted. */
 data class CountedSession(
     val row: CoachSession,
     val kind: SessionKind,
     val strengthMillis: Long,
-    val zone2Millis: Long,
-    val zone3Millis: Long,
-    val belowZone2Millis: Long,
+    /** Time in each zone with heart rate known, index = zone. All zero for strength. */
+    val zoneMillis: List<Long>,
+    /** Cardio time with no heart rate; counted as zone 0. */
     val noHrMillis: Long,
+    /** Weighted cardio load, including no-heart-rate time at the zone 0 weight. */
+    val loadMillis: Long,
     val avgBpm: Int?,
     val peakBpm: Int?,
 ) {
@@ -51,23 +43,24 @@ data class WeekProgress(
     /** Days still ahead including today; 0 for a finished week. */
     val daysLeft: Int,
     val strength: BucketProgress,
-    val zone3: BucketProgress,
-    val zone2: BucketProgress,
-    /** Cardio time that was zoned but too easy to count. */
-    val belowZone2Millis: Long,
-    /** Cardio time with no heart rate to zone it. */
+    /** Done = weighted load. */
+    val cardio: BucketProgress,
+    /** Clock time in each zone with heart rate known. */
+    val zoneMillis: List<Long>,
+    /** Load contributed by each zone; zone 0 includes no-heart-rate time. Sums to cardio.doneMillis. */
+    val zoneLoadMillis: List<Long>,
+    /** Cardio time with no heart rate. */
     val noHrMillis: Long,
     /** Newest first. */
     val sessions: List<CountedSession>,
 ) {
-    val buckets: List<BucketProgress> get() = listOf(strength, zone3, zone2)
+    val buckets: List<BucketProgress> get() = listOf(strength, cardio)
     val metCount: Int get() = buckets.count { it.minimumMet }
     val allMet: Boolean get() = buckets.all { it.minimumMet }
 
     fun bucket(bucket: TrainingBucket): BucketProgress = when (bucket) {
         TrainingBucket.STRENGTH -> strength
-        TrainingBucket.ZONE3 -> zone3
-        TrainingBucket.ZONE2 -> zone2
+        TrainingBucket.CARDIO -> cardio
     }
 }
 
@@ -75,12 +68,11 @@ data class WeekProgress(
 data class CoachSnapshot(
     val nowMillis: Long,
     val targets: WeeklyTargets,
-    val zoneSetup: ZoneSetup,
     val hrAccess: Boolean,
     val lastEvaluatedMillis: Long,
     /** Newest first; the first entry is always the current week. */
     val weeks: List<WeekProgress>,
-    /** Weeks in a row with every minimum met. The current week joins only once it is met. */
+    /** Weeks in a row with both minimums met. The current week joins only once it is met. */
     val streakWeeks: Int,
 ) {
     val currentWeek: WeekProgress get() = weeks.first()
@@ -93,21 +85,16 @@ object WeeklyCoach {
     /** History shown and kept, in weeks including the current one. */
     const val HISTORY_WEEKS = 26
 
-    /** A session needs this much zoned heart rate before its peak can set the max-HR estimate. */
-    const val MIN_ESTIMATE_MILLIS = 10L * 60L * 1000L
-
     /** The "peak" of a session: ignores a few seconds of optical-sensor spikes. */
     const val PEAK_PERCENTILE = 0.98
 
     fun snapshot(
         sessions: List<CoachSession>,
         targets: WeeklyTargets,
-        manualMaxHr: Int?,
         nowMillis: Long,
         hrAccess: Boolean,
         lastEvaluatedMillis: Long,
     ): CoachSnapshot {
-        val setup = zoneSetup(manualMaxHr, sessions)
         val currentWeek = CoachTime.weekStart(nowMillis)
         val oldestAllowed = CoachTime.addWeeks(currentWeek, -(HISTORY_WEEKS - 1))
         val earliestWithData = sessions.minOfOrNull { it.weekStartMillis } ?: currentWeek
@@ -117,7 +104,7 @@ object WeeklyCoach {
         val weeks = mutableListOf<WeekProgress>()
         var cursor = currentWeek
         while (cursor >= firstWeek) {
-            weeks += week(cursor, byWeek[cursor].orEmpty(), setup.zones, targets, nowMillis)
+            weeks += week(cursor, byWeek[cursor].orEmpty(), targets, nowMillis)
             cursor = CoachTime.addWeeks(cursor, -1)
         }
 
@@ -130,7 +117,6 @@ object WeeklyCoach {
         return CoachSnapshot(
             nowMillis = nowMillis,
             targets = targets,
-            zoneSetup = setup,
             hrAccess = hrAccess,
             lastEvaluatedMillis = lastEvaluatedMillis,
             weeks = weeks,
@@ -141,78 +127,55 @@ object WeeklyCoach {
     fun week(
         weekStartMillis: Long,
         rows: List<CoachSession>,
-        zones: HrZones,
         targets: WeeklyTargets,
         nowMillis: Long,
     ): WeekProgress {
-        val counted = rows.sortedByDescending { it.startMillis }.map { count(it, zones) }
-        val strength = counted.sumOf { it.strengthMillis }
-        val zone3 = counted.sumOf { it.zone3Millis }
-        val zone2 = counted.sumOf { it.zone2Millis }
+        val counted = rows.sortedByDescending { it.startMillis }.map(::count)
+        val zoneMillis = (0 until CardioZones.COUNT).map { z -> counted.sumOf { it.zoneMillis[z] } }
+        val noHr = counted.sumOf { it.noHrMillis }
+        val zoneLoad = zoneMillis.mapIndexed { z, ms ->
+            CardioZones.weightedMillis(z, if (z == 0) ms + noHr else ms)
+        }
         return WeekProgress(
             weekStartMillis = weekStartMillis,
             inProgress = nowMillis < CoachTime.weekEnd(weekStartMillis),
             daysLeft = CoachTime.daysLeft(weekStartMillis, nowMillis),
-            strength = BucketProgress(TrainingBucket.STRENGTH, strength, targets.millisFor(TrainingBucket.STRENGTH)),
-            zone3 = BucketProgress(TrainingBucket.ZONE3, zone3, targets.millisFor(TrainingBucket.ZONE3)),
-            zone2 = BucketProgress(TrainingBucket.ZONE2, zone2, targets.millisFor(TrainingBucket.ZONE2)),
-            belowZone2Millis = counted.sumOf { it.belowZone2Millis },
-            noHrMillis = counted.sumOf { it.noHrMillis },
+            strength = BucketProgress(
+                TrainingBucket.STRENGTH,
+                counted.sumOf { it.strengthMillis },
+                targets.millisFor(TrainingBucket.STRENGTH),
+            ),
+            cardio = BucketProgress(TrainingBucket.CARDIO, zoneLoad.sum(), targets.millisFor(TrainingBucket.CARDIO)),
+            zoneMillis = zoneMillis,
+            zoneLoadMillis = zoneLoad,
+            noHrMillis = noHr,
             sessions = counted,
         )
     }
 
-    fun count(row: CoachSession, zones: HrZones): CountedSession {
+    fun count(row: CoachSession): CountedSession {
         val kind = SessionKind.fromStorageKey(row.kind)
         if (kind == SessionKind.STRENGTH) {
-            return CountedSession(row, kind, row.countedMillis, 0L, 0L, 0L, 0L, null, null)
+            return CountedSession(row, kind, row.countedMillis, List(CardioZones.COUNT) { 0L }, 0L, 0L, null, null)
         }
         val hist = HrHistogram.parse(row.hrHistogram)
+        val zones = hist.millisByZone()
+        val load = zones.mapIndexed { z, ms -> CardioZones.weightedMillis(z, if (z == 0) ms + row.noHrMillis else ms) }.sum()
         return CountedSession(
             row = row,
             kind = kind,
             strengthMillis = 0L,
-            zone2Millis = hist.millisIn(zones, HrZones.Zone.ZONE2),
-            zone3Millis = hist.millisIn(zones, HrZones.Zone.ZONE3_PLUS),
-            belowZone2Millis = hist.millisIn(zones, HrZones.Zone.BELOW_ZONE2),
+            zoneMillis = zones,
             noHrMillis = row.noHrMillis,
+            loadMillis = load,
             avgBpm = hist.averageBpm(),
             peakBpm = hist.percentileBpm(PEAK_PERCENTILE),
         )
     }
 
     /**
-     * A typed max HR wins. Otherwise the higher of [HrZones.DEFAULT_MAX_HR] and the hardest
-     * session's peak — the same way a watch starts from an age-based default and raises it when it
-     * sees more. Taking the observed peak alone would make anyone who never trains flat out look
-     * like they have a low max, and hand zone 3 credit for easy running.
-     */
-    fun zoneSetup(manualMaxHr: Int?, sessions: List<CoachSession>): ZoneSetup {
-        manualMaxHr?.takeIf { it in HrZones.MIN_MAX_HR..HrZones.MAX_MAX_HR }?.let {
-            return ZoneSetup(HrZones(it), MaxHrSource.MANUAL)
-        }
-        var best: CoachSession? = null
-        var bestPeak = 0
-        for (row in sessions) {
-            if (SessionKind.fromStorageKey(row.kind) != SessionKind.CARDIO) continue
-            val hist = HrHistogram.parse(row.hrHistogram)
-            if (hist.totalMillis < MIN_ESTIMATE_MILLIS) continue
-            val peak = hist.percentileBpm(PEAK_PERCENTILE) ?: continue
-            if (peak > bestPeak) {
-                bestPeak = peak
-                best = row
-            }
-        }
-        return if (best != null && bestPeak > HrZones.DEFAULT_MAX_HR) {
-            ZoneSetup(HrZones(bestPeak.coerceAtMost(HrZones.MAX_MAX_HR)), MaxHrSource.ESTIMATED, best)
-        } else {
-            ZoneSetup(HrZones(HrZones.DEFAULT_MAX_HR), MaxHrSource.DEFAULT)
-        }
-    }
-
-    /**
-     * Targets that are behind an even pace through the week: by Thursday evening, four sevenths of
-     * each minimum should be done. Empty when on pace, and always empty for a finished week.
+     * Targets behind an even pace through the week: by Thursday evening, four sevenths of each
+     * minimum should be done. Empty when on pace, and always empty for a finished week.
      */
     fun behindPace(week: WeekProgress): List<BucketProgress> {
         if (!week.inProgress) return emptyList()

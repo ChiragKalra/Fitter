@@ -5,11 +5,10 @@ import com.bruhascended.fitapp.cloud.CloudKeys
 import com.bruhascended.fitapp.cloud.DayBatch
 import com.bruhascended.fitapp.cloud.DaySection
 import com.bruhascended.fitapp.cloud.RootSection
-import com.bruhascended.fitapp.coach.BucketProgress
+import com.bruhascended.fitapp.coach.CardioZones
 import com.bruhascended.fitapp.coach.CoachFormat
 import com.bruhascended.fitapp.coach.CoachTime
 import com.bruhascended.fitapp.coach.CountedSession
-import com.bruhascended.fitapp.coach.MaxHrSource
 import com.bruhascended.fitapp.coach.SessionKind
 import com.bruhascended.fitapp.coach.WeekProgress
 import com.bruhascended.fitapp.coach.WeeklyTargets
@@ -18,11 +17,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The weekly Coach at `coach`: targets, zones, and every stored week with its workouts, already
- * re-zoned under the current max HR. Durations are minutes to one decimal.
+ * The weekly Coach at `coach`: targets, zones and weights, and every stored week with its workouts.
+ * Durations are minutes to one decimal; zone arrays have one entry per zone, 0..5.
  *
  * Derived from Health Connect, so nothing is restored from it: a new install rebuilds the weeks
- * from Health Connect, and the targets and max HR come back through [SettingsSection].
+ * from Health Connect, and the targets come back through [SettingsSection].
  */
 internal object CoachRootSection : RootSection {
 
@@ -31,7 +30,6 @@ internal object CoachRootSection : RootSection {
     override suspend fun collect(context: Context): Any? = withContext(Dispatchers.IO) {
         val repo = context.coachRepository()
         val snap = repo.snapshotBlocking()
-        val zones = snap.zoneSetup.zones
         mapOf(
             "updatedAt" to snap.lastEvaluatedMillis,
             "today" to CloudKeys.day(snap.nowMillis),
@@ -39,27 +37,12 @@ internal object CoachRootSection : RootSection {
             "hrAccess" to snap.hrAccess,
             "targets" to mapOf(
                 "strength" to snap.targets.strengthMinutes,
-                "zone3" to snap.targets.zone3Minutes,
-                "zone2" to snap.targets.zone2Minutes,
+                "cardio" to snap.targets.cardioMinutes,
                 "stretch" to WeeklyTargets.STRETCH_MULTIPLIER,
             ),
-            "zones" to compact(
-                "maxHr" to zones.maxHr,
-                "maxHrSource" to when (snap.zoneSetup.source) {
-                    MaxHrSource.MANUAL -> "manual"
-                    MaxHrSource.ESTIMATED -> "estimated"
-                    MaxHrSource.DEFAULT -> "default"
-                },
-                "zone2From" to zones.zone2FromBpm,
-                "zone3From" to zones.zone3FromBpm,
-                "estimatedFrom" to snap.zoneSetup.estimatedFrom?.let {
-                    compact(
-                        "start" to it.startMillis,
-                        "type" to context.getString(CoachFormat.typeName(it.exerciseType)),
-                        "source" to it.sourcePackage,
-                        "title" to it.title,
-                    )
-                },
+            "zones" to mapOf(
+                "floors" to CardioZones.FLOORS,
+                "weights" to CardioZones.WEIGHTS,
             ),
             "streakWeeks" to snap.streakWeeks,
             "currentWeek" to CloudKeys.day(snap.currentWeek.weekStartMillis),
@@ -72,14 +55,13 @@ internal object CoachRootSection : RootSection {
         "end" to CloudKeys.day(CoachTime.addDays(w.weekStartMillis, 6)),
         "inProgress" to w.inProgress,
         "strength" to minutes(w.strength.doneMillis),
-        "zone3" to minutes(w.zone3.doneMillis),
-        "zone2" to minutes(w.zone2.doneMillis),
-        "belowZone2" to minutes(w.belowZone2Millis),
+        "cardio" to minutes(w.cardio.doneMillis),
+        "zones" to w.zoneMillis.map(::minutes),
+        "zoneLoad" to w.zoneLoadMillis.map(::minutes),
         "noHr" to minutes(w.noHrMillis),
         "met" to mapOf(
             "strength" to w.strength.minimumMet,
-            "zone3" to w.zone3.minimumMet,
-            "zone2" to w.zone2.minimumMet,
+            "cardio" to w.cardio.minimumMet,
         ),
         "allMet" to w.allMet,
         "sessions" to w.sessions.associate { CloudKeys.safe(it.row.hcId) to session(context, it) }.ifEmpty { null },
@@ -90,9 +72,8 @@ internal object CoachRootSection : RootSection {
         "kind" to s.kind.storageKey,
         "counted" to minutes(s.row.countedMillis),
         "strength" to minutes(s.strengthMillis).takeIf { s.kind == SessionKind.STRENGTH },
-        "zone2" to minutes(s.zone2Millis).takeIf { s.kind == SessionKind.CARDIO },
-        "zone3" to minutes(s.zone3Millis).takeIf { s.kind == SessionKind.CARDIO },
-        "belowZone2" to minutes(s.belowZone2Millis).takeIf { s.kind == SessionKind.CARDIO },
+        "load" to minutes(s.loadMillis).takeIf { s.kind == SessionKind.CARDIO },
+        "zones" to s.zoneMillis.map(::minutes).takeIf { s.kind == SessionKind.CARDIO },
         "noHr" to minutes(s.noHrMillis).takeIf { s.kind == SessionKind.CARDIO },
     )
 

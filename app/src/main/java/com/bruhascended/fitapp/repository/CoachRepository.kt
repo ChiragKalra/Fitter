@@ -9,7 +9,6 @@ import com.bruhascended.db.coach.entities.CoachSession
 import com.bruhascended.fitapp.coach.CoachHealthReader
 import com.bruhascended.fitapp.coach.CoachSnapshot
 import com.bruhascended.fitapp.coach.CoachTime
-import com.bruhascended.fitapp.coach.HrZones
 import com.bruhascended.fitapp.coach.WeeklyCoach
 import com.bruhascended.fitapp.coach.WeeklyTargets
 import kotlinx.coroutines.Dispatchers
@@ -77,29 +76,15 @@ open class CoachRepository(private val app: Application) {
                 ?: default
         return WeeklyTargets(
             strengthMinutes = read(PreferencesKeys.COACH_TARGET_STRENGTH_MIN, WeeklyTargets.DEFAULT_STRENGTH_MINUTES),
-            zone3Minutes = read(PreferencesKeys.COACH_TARGET_ZONE3_MIN, WeeklyTargets.DEFAULT_ZONE3_MINUTES),
-            zone2Minutes = read(PreferencesKeys.COACH_TARGET_ZONE2_MIN, WeeklyTargets.DEFAULT_ZONE2_MINUTES),
+            cardioMinutes = read(PreferencesKeys.COACH_TARGET_CARDIO_MIN, WeeklyTargets.DEFAULT_CARDIO_MINUTES),
         )
     }
 
-    /** The typed max HR, or null for automatic. */
-    fun manualMaxHrBlocking(): Int? =
-        (prefs.getPreference(PreferencesKeys.COACH_MAX_HR) as? Long)?.toInt()
-            ?.takeIf { it in HrZones.MIN_MAX_HR..HrZones.MAX_MAX_HR }
-
     suspend fun targets(): WeeklyTargets = withContext(Dispatchers.IO) { targetsBlocking() }
-
-    suspend fun manualMaxHr(): Int? = withContext(Dispatchers.IO) { manualMaxHrBlocking() }
 
     suspend fun saveTargets(targets: WeeklyTargets) = withContext(Dispatchers.IO) {
         prefs.updatePreference(PreferencesKeys.COACH_TARGET_STRENGTH_MIN, targets.strengthMinutes.toLong())
-        prefs.updatePreference(PreferencesKeys.COACH_TARGET_ZONE3_MIN, targets.zone3Minutes.toLong())
-        prefs.updatePreference(PreferencesKeys.COACH_TARGET_ZONE2_MIN, targets.zone2Minutes.toLong())
-    }
-
-    /** Null switches back to automatic. */
-    suspend fun saveManualMaxHr(bpm: Int?) = withContext(Dispatchers.IO) {
-        prefs.updatePreference(PreferencesKeys.COACH_MAX_HR, (bpm ?: 0).toLong())
+        prefs.updatePreference(PreferencesKeys.COACH_TARGET_CARDIO_MIN, targets.cardioMinutes.toLong())
     }
 
     fun isEnabledBlocking(): Boolean =
@@ -131,7 +116,6 @@ open class CoachRepository(private val app: Application) {
         WeeklyCoach.snapshot(
             sessions = sessions,
             targets = targetsBlocking(),
-            manualMaxHr = manualMaxHrBlocking(),
             nowMillis = nowMillis,
             hrAccess = hrAccessBlocking(),
             lastEvaluatedMillis = lastEvaluatedBlocking(),

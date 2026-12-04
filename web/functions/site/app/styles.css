@@ -275,11 +275,23 @@ body.denied .bottom-nav, body.denied .side-nav { display: none !important; }
 .week-summary { margin: 0; color: var(--text-2); font-size: 14px; }
 .chip.streak { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
-/* Bars: 0 → stretch × minimum. Minimum fill and bonus are two steps of the accent ramp
-   (validated ordinal pair per theme), on a lighter step of the same ramp, split by a 2px gap
-   at the minimum mark. Widths and offsets are set from JS through the CSSOM. */
-:root { --bar-fill: #00A7C7; --bar-bonus: #5FD3EA; --bar-track: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); }
-@media (prefers-color-scheme: light) { :root { --bar-bonus: #00758A; --bar-track: color-mix(in srgb, var(--accent) 14%, var(--surface-2)); } }
+/* Bars: 0 → stretch × minimum. Hypertrophy: minimum fill and extra are two steps of the accent
+   ramp (validated ordinal pair per theme), split by a 2px gap at the minimum mark. Cardio load:
+   stacked by heart-rate zone on one sequential blue ramp, Z0 → Z5 (validated; in dark mode the
+   anchor flips so Z0 is the darkest). Each on a lighter step of its own ramp. Widths and offsets
+   are set from JS through the CSSOM. */
+:root {
+  --bar-fill: #00A7C7; --bar-bonus: #5FD3EA; --bar-track: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  --z0: #1757ac; --z1: #2370cd; --z2: #338ced; --z3: #6aabf1; --z4: #9dc8f7; --z5: #cce3fd;
+  --zone-track: color-mix(in srgb, #338ced 13%, var(--surface-2));
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bar-bonus: #00758A; --bar-track: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    --z0: #81b7ff; --z1: #5d9cf0; --z2: #4483d4; --z3: #2b6ab9; --z4: #0f519e; --z5: #013b7b;
+    --zone-track: color-mix(in srgb, #4483d4 12%, var(--surface-2));
+  }
+}
 .targets { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
 .target-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .target-name { font-weight: 600; }
@@ -295,19 +307,23 @@ body.denied .bottom-nav, body.denied .side-nav { display: none !important; }
 .tbar-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-2); }
 .tbar.mini { height: 6px; margin: 0; }
 .tbar.mini .tbar-mark { top: -3px; bottom: -3px; }
-.tbar-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 14px; font-size: 12px; color: var(--text-3); }
-.tbar-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.swatch { display: inline-block; width: 12px; height: 8px; border-radius: 2px; }
-.swatch.fill { background: var(--bar-fill); }
-.swatch.bonus { background: var(--bar-bonus); }
-.swatch.mark { width: 2px; height: 12px; border-radius: 1px; background: var(--text-2); }
+.tbar.cardio .tbar-track { background: var(--zone-track); }
+/* A zone segment; its right border is the 2px surface gap to the next. */
+.tbar-seg { position: absolute; top: 0; bottom: 0; border-right: 2px solid var(--surface); }
+/* In the 6px list bars, gaps read as dashes: there the zones run together as one shaded bar. */
+.tbar.mini .tbar-seg { border-right-width: 0; }
+.z0 { background: var(--z0); } .z1 { background: var(--z1); } .z2 { background: var(--z2); }
+.z3 { background: var(--z3); } .z4 { background: var(--z4); } .z5 { background: var(--z5); }
+.zone-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.zone-key { display: inline-flex; align-items: center; gap: 5px; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .coach-note { margin: 12px 0 0; }
 
 .csession.dup { opacity: 0.6; }
 .csession.dup .row-title { font-weight: 400; }
 
-.wk-grid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 40px) 26px; align-items: center; gap: 8px; }
-@media (min-width: 480px) { .wk-grid { grid-template-columns: minmax(0, 1fr) repeat(3, 60px) 28px; gap: 10px; } }
+.wk-grid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 58px) 26px; align-items: center; gap: 10px; }
+@media (min-width: 480px) { .wk-grid { grid-template-columns: minmax(0, 1fr) repeat(2, 84px) 28px; gap: 12px; } }
 .wk-cols { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); padding: 0 10px 6px; }
 .wk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .wk-row {
@@ -419,8 +435,9 @@ tbody th { font-weight: 500; overflow-wrap: anywhere; }
 
 @media (forced-colors: active) {
   .chart .bar, .sdot.on { fill: CanvasText; background: CanvasText; }
-  .tbar-fill, .swatch.fill { background: CanvasText; forced-color-adjust: none; }
-  .tbar-bonus, .swatch.bonus { background: Highlight; forced-color-adjust: none; }
+  .tbar-fill, .tbar-seg { background: CanvasText; forced-color-adjust: none; }
+  .tbar-seg { border-right-color: Canvas; }
+  .tbar-bonus { background: Highlight; forced-color-adjust: none; }
   .tbar-track { border: 1px solid CanvasText; }
-  .tbar-mark, .swatch.mark { background: CanvasText; forced-color-adjust: none; }
+  .tbar-mark { background: CanvasText; forced-color-adjust: none; }
 }

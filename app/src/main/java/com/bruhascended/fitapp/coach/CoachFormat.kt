@@ -35,16 +35,14 @@ object CoachFormat {
     fun bucketLabel(context: Context, bucket: TrainingBucket): String = context.getString(
         when (bucket) {
             TrainingBucket.STRENGTH -> R.string.coach_bucket_strength
-            TrainingBucket.ZONE3 -> R.string.coach_bucket_zone3
-            TrainingBucket.ZONE2 -> R.string.coach_bucket_zone2
+            TrainingBucket.CARDIO -> R.string.coach_bucket_cardio
         }
     )
 
     fun bucketInline(context: Context, bucket: TrainingBucket): String = context.getString(
         when (bucket) {
             TrainingBucket.STRENGTH -> R.string.coach_bucket_strength_inline
-            TrainingBucket.ZONE3 -> R.string.coach_bucket_zone3_inline
-            TrainingBucket.ZONE2 -> R.string.coach_bucket_zone2_inline
+            TrainingBucket.CARDIO -> R.string.coach_bucket_cardio_inline
         }
     )
 
