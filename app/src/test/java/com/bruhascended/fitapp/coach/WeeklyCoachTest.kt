@@ -156,4 +156,32 @@ class WeeklyCoachTest {
             WeeklyCoach.behindPace(saturday).map { it.bucket },
         )
     }
+
+    @Test
+    fun `the widget's pace holds only the days already gone against you`() {
+        // Monday morning, nothing done: today is not over, so nothing is behind yet.
+        val monday = snap(emptyList(), at(30, 8, Calendar.NOVEMBER)).currentWeek
+        assertEquals(0L, WeeklyCoach.paceMillis(monday.strength, monday.daysLeft))
+        assertEquals(Pace.ON_PACE, WeeklyCoach.pace(monday.strength, monday.daysLeft))
+
+        // Thursday: three full days gone, so 3/7 of each minimum is expected.
+        val rows = listOf(
+            row("gym", at(1, 7), 52, SessionKind.STRENGTH), // 52 of 120: ahead of 3/7 (51.4)
+            row("run", at(2, 18), 60, SessionKind.CARDIO, mapOf(150 to 60 * min)), // load 120 of 360
+        )
+        val thursday = snap(rows, at(3, 8)).currentWeek
+        assertEquals(120 * min * 3 / 7, WeeklyCoach.paceMillis(thursday.strength, thursday.daysLeft))
+        assertEquals(Pace.ON_PACE, WeeklyCoach.pace(thursday.strength, thursday.daysLeft))
+        assertEquals(Pace.BEHIND, WeeklyCoach.pace(thursday.cardio, thursday.daysLeft))
+
+        // Met and maxed win over pace.
+        val done = listOf(
+            row("gym1", at(1, 7), 120, SessionKind.STRENGTH),
+            row("run1", at(2, 18), 180, SessionKind.CARDIO, mapOf(150 to 180 * min)), // load 360
+            row("run2", at(3, 18), 180, SessionKind.CARDIO, mapOf(150 to 180 * min)), // load 720 = 2×
+        )
+        val week = snap(done, at(4, 20)).currentWeek
+        assertEquals(Pace.MET, WeeklyCoach.pace(week.strength, week.daysLeft))
+        assertEquals(Pace.MAXED, WeeklyCoach.pace(week.cardio, week.daysLeft))
+    }
 }

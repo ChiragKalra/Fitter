@@ -6,21 +6,63 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.glance.appwidget.updateAll
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
 import kotlinx.coroutines.CancellationException
+import java.util.concurrent.TimeUnit
 
 /**
- * The one way anything else in the app asks the streak widget to redraw.
+ * The one way anything else in the app asks the Coach widget to redraw, and the widget's hourly
+ * refresh.
  *
- * There is no background sync and `updatePeriodMillis` is 0, so the widget is only ever as fresh
- * as the last thing that called in here. The intended callers are MainActivity (on resume and
- * after a successful Health Connect refresh) and the Coach reminder receiver (after each alert
- * fires, and on the midnight date rollover).
+ * `updatePeriodMillis` is 0: the platform's 30-minute floor can't be steered and wakes the app
+ * even with no widget placed. Instead, [CoachWidgetRefreshWorker] runs hourly while a widget
+ * exists, and MainActivity, the Coach tab and the reminder receiver redraw after each read.
  *
- * Both entry points are safe to call when no widget has been placed — they are no-ops then.
+ * Every entry point is safe to call when no widget has been placed.
  */
 object CoachWidgetUpdater {
 
     private const val TAG = "CoachWidgetUpdater"
+
+    private const val WORK_PERIODIC = "coach-widget-refresh"
+
+    fun hasWidgets(context: Context): Boolean = runCatching {
+        AppWidgetManager.getInstance(context).getAppWidgetIds(provider(context)).isNotEmpty()
+    }.getOrDefault(false)
+
+    /** Whether the launcher can drop the widget onto the home screen from inside the app. */
+    fun canPin(context: Context): Boolean = runCatching {
+        AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+    }.getOrDefault(false)
+
+    /** Opens the launcher's "add widget" confirmation. False when the launcher refused. */
+    fun requestPin(context: Context): Boolean = runCatching {
+        AppWidgetManager.getInstance(context).requestPinAppWidget(provider(context), null, null)
+    }.onFailure { Log.w(TAG, "Could not ask the launcher to pin the Coach widget", it) }
+        .getOrDefault(false)
+
+    /** Idempotent: keeps an already scheduled run where it is. */
+    fun ensurePeriodic(context: Context) {
+        runCatching {
+            WorkManager.getInstance(context.applicationContext).enqueueUniquePeriodicWork(
+                WORK_PERIODIC,
+                ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<CoachWidgetRefreshWorker>(1, TimeUnit.HOURS)
+                    .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
+                    .build(),
+            )
+        }.onFailure { Log.w(TAG, "Could not schedule the Coach widget refresh", it) }
+    }
+
+    fun cancelPeriodic(context: Context) {
+        runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork(WORK_PERIODIC) }
+    }
+
+    private fun provider(context: Context) =
+        ComponentName(context.applicationContext, CoachStreakWidgetReceiver::class.java)
 
     /**
      * Redraws every placed instance. Suspending, because the redraw re-reads Room.
@@ -36,7 +78,7 @@ object CoachWidgetUpdater {
             // enclosing scope never learns it was cancelled.
             throw e
         } catch (e: Exception) {
-            Log.w(TAG, "Could not refresh the Coach streak widget", e)
+            Log.w(TAG, "Could not refresh the Coach widget", e)
         }
     }
 
@@ -49,7 +91,7 @@ object CoachWidgetUpdater {
      */
     fun requestRefresh(context: Context) {
         val app = context.applicationContext
-        val component = ComponentName(app, CoachStreakWidgetReceiver::class.java)
+        val component = provider(app)
         val ids = runCatching {
             AppWidgetManager.getInstance(app).getAppWidgetIds(component)
         }.getOrNull() ?: return

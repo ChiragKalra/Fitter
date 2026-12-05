@@ -147,4 +147,10 @@ object PreferencesKeys {
      * access later must re-zone the weeks already stored without it.
      */
     val COACH_BACKFILL_SIGNATURE = stringPreferencesKey("COACH_BACKFILL_SIGNATURE")
+
+    /** "Not now" on the Coach tab's card offering to put the widget on the home screen. */
+    val COACH_WIDGET_ADD_DISMISSED = booleanPreferencesKey("COACH_WIDGET_ADD_DISMISSED")
+
+    /** "Not now" on the card asking for background reads to keep a placed widget current. */
+    val COACH_WIDGET_BG_DISMISSED = booleanPreferencesKey("COACH_WIDGET_BG_DISMISSED")
 }

@@ -19,6 +19,8 @@ internal data class CoachUiState(
     val targets: List<TargetRow> = emptyList(),
     /** Ask for heart-rate access: without it no cardio can be zoned. */
     val askForHeartRate: Boolean = false,
+    /** Offer the home-screen widget, or the background reads that keep it current. */
+    val widgetPrompt: WidgetPrompt? = null,
     val uncounted: List<String> = emptyList(),
     val sessions: List<SessionRow> = emptyList(),
     val history: List<HistoryRow> = emptyList(),
@@ -81,6 +83,14 @@ internal data class HistoryRow(
     val description: String,
 )
 
+internal enum class WidgetPrompt {
+    /** No widget on the home screen yet, and the launcher can add one from here. */
+    ADD,
+
+    /** A widget is placed but can only refresh when Fitter is opened. */
+    BACKGROUND,
+}
+
 internal sealed interface CoachEvent {
     data object Refresh : CoachEvent
     data object PrevWeek : CoachEvent
@@ -88,4 +98,6 @@ internal sealed interface CoachEvent {
     data class SelectWeek(val weekStartMillis: Long) : CoachEvent
     data object OpenSettings : CoachEvent
     data object AllowHeartRate : CoachEvent
+    data class WidgetPromptAction(val prompt: WidgetPrompt) : CoachEvent
+    data object DismissWidgetPrompt : CoachEvent
 }

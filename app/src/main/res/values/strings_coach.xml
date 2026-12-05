@@ -111,8 +111,35 @@
     <string name="coach_widget_all_done">All done</string>
     <string name="coach_widget_strength">Hypertrophy</string>
     <string name="coach_widget_cardio">Cardio load</string>
-    <string name="coach_widget_value">%1$s / %2$s</string>
+    <!-- One-line rows on a widget too narrow for the full names. -->
+    <string name="coach_widget_strength_short">Gym</string>
+    <string name="coach_widget_cardio_short">Cardio</string>
     <string name="coach_widget_empty">Open Fitter to read your week</string>
+    <string name="coach_widget_off">The Coach is paused. Turn it on in Settings.</string>
+    <!-- Beside the big figure: "46m to go", then "1h 40m to 2×" once the minimum is met. -->
+    <string name="coach_widget_to_go">to go</string>
+    <string name="coach_widget_to_stretch">to 2×</string>
+    <string name="coach_widget_done">done</string>
+    <!-- "1h 14m of 2h" -->
+    <string name="coach_widget_detail">%1$s of %2$s</string>
+    <string name="coach_widget_behind">Behind pace</string>
+    <string name="coach_widget_on_pace">On pace</string>
+    <string name="coach_widget_met">Minimum met</string>
+    <string name="coach_widget_maxed">2× reached</string>
+    <!-- How old the numbers are, shown only once the last read is a few hours old. -->
+    <string name="coach_widget_age_hours">%dh ago</string>
+    <string name="coach_widget_age_days">%dd ago</string>
+    <!-- Spoken per row: "Hypertrophy, 1h 14m of 2h, 46m to go, behind pace" -->
+    <string name="coach_widget_row_a11y">%1$s, %2$s, %3$s %4$s, %5$s</string>
+
+    <!-- Coach tab cards that get the widget onto the home screen and keep it current. -->
+    <string name="coach_widget_add_title">Put your week on the home screen</string>
+    <string name="coach_widget_add_body">A widget shows what\'s left before Sunday every time you unlock your phone.</string>
+    <string name="coach_widget_add_action">Add widget</string>
+    <string name="coach_widget_bg_title">Keep the widget current</string>
+    <string name="coach_widget_bg_body">Let Fitter check Health Connect every hour while it\'s closed, so a workout shows up without opening the app.</string>
+    <string name="coach_widget_bg_action">Allow</string>
+    <string name="coach_widget_prompt_dismiss">Not now</string>
 
     <!-- ── Settings ──────────────────────────────────────────────────────────────────────── -->
     <string name="settings_section_training_title">Coach</string>
@@ -138,10 +165,10 @@
     <string name="coach_settings_nudge_title">Behind-pace check, Thu &amp; Sat</string>
     <string name="coach_settings_nudge_pick_time">Behind-pace check time</string>
     <string name="coach_settings_background_title">Check Health Connect in the background</string>
-    <string name="coach_settings_background_summary_on">On. The reminder re-reads your workouts even when Fitter is closed.</string>
-    <string name="coach_settings_background_summary_off">Off. The reminder uses what was read the last time Fitter was open. Tap to allow.</string>
+    <string name="coach_settings_background_summary_on">On. The reminder and widget re-read your workouts even when Fitter is closed.</string>
+    <string name="coach_settings_background_summary_off">Off. The reminder and widget use what was read the last time Fitter was open. Tap to allow.</string>
     <string name="coach_settings_background_unavailable">Health Connect isn\'t available on this device.</string>
-    <string name="coach_settings_background_denied">Background access wasn\'t granted. The reminder will use the last saved week.</string>
+    <string name="coach_settings_background_denied">Background access wasn\'t granted. The reminder and widget will use the last saved week.</string>
     <string name="coach_settings_value_invalid">That value couldn\'t be read. Nothing was changed.</string>
     <string name="coach_settings_loading">Loading…</string>
 

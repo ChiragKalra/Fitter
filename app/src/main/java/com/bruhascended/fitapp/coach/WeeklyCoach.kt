@@ -184,4 +184,24 @@ object WeeklyCoach {
             !b.minimumMet && b.doneMillis * 7 < b.targetMillis * daysElapsed
         }
     }
+
+    /**
+     * Where an even pace puts [bucket] at the START of today: the minimum's share for the days
+     * already behind you. Today is never held against you, so nothing is behind on a Monday.
+     *
+     * One day gentler than [behindPace] on purpose. The reminder judges at 19:00, when the day is
+     * all but over; the widget is looked at all day long.
+     */
+    fun paceMillis(bucket: BucketProgress, daysLeft: Int): Long =
+        bucket.targetMillis * (7 - daysLeft).coerceIn(0, 7) / 7
+
+    fun pace(bucket: BucketProgress, daysLeft: Int): Pace = when {
+        bucket.stretchMet -> Pace.MAXED
+        bucket.minimumMet -> Pace.MET
+        bucket.doneMillis < paceMillis(bucket, daysLeft) -> Pace.BEHIND
+        else -> Pace.ON_PACE
+    }
 }
+
+/** One target's standing this week, as the widget words it. */
+enum class Pace { BEHIND, ON_PACE, MET, MAXED }

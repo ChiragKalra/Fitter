@@ -75,8 +75,10 @@ internal object CoachWidgetTheme {
      * The Material 2 palettes handed to glance-material, mirroring Theme.kt except that
      * `onPrimary` is computed from the seed instead of pinned to Black700.
      */
-    fun colorProviders(context: Context): ColorProviders {
-        val seed = seedFor(context)
+    fun colorProviders(context: Context): ColorProviders = colorProviders(context, seedFor(context))
+
+    /** Same, for an explicit seed: lets a test draw any colour theme without touching DataStore. */
+    fun colorProviders(context: Context, seed: Color): ColorProviders {
         val lightSurface = Color(resolve(context, R.color.coach_widget_surface, night = false))
         val darkSurface = Color(resolve(context, R.color.coach_widget_surface, night = true))
         val lightAccent = readableAccent(seed, lightSurface)

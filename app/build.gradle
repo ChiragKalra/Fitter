@@ -147,6 +147,8 @@ dependencies {
     // glance-material3: this app has no material3 artifact.
     implementation "androidx.glance:glance-appwidget:$glance_version"
     implementation "androidx.glance:glance-material:$glance_version"
+    // Debug-only: the empty activity CoachWidgetStatesTest draws every widget state into.
+    debugImplementation "androidx.compose.ui:ui-test-manifest:$compose_version"
 
     implementation "androidx.health.connect:connect-client:1.1.0"
     implementation("com.google.guava:guava:31.1-android") {

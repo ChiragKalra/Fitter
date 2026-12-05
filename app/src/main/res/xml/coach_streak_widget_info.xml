@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 4×2 by default; shrinks to a one-line-per-target strip at 4×1 and stacks at 2×2. The face
+     reflows by its exact size (SizeMode.Exact), so every resize keeps the bars full width.
+     updatePeriodMillis is 0: CoachWidgetRefreshWorker refreshes hourly while a widget exists. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/coach_widget_description"
     android:initialLayout="@layout/widget_coach_loading"
     android:minHeight="110dp"
-    android:minWidth="180dp"
+    android:minResizeHeight="50dp"
+    android:minResizeWidth="170dp"
+    android:minWidth="250dp"
     android:previewLayout="@layout/widget_coach_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellHeight="2"

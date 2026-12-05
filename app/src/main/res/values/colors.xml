@@ -131,7 +131,15 @@
     <color name="coach_widget_track">#1A1B1B1B</color>
     <!-- A met minimum. Green700, the same "counted" green as the Coach tab. -->
     <color name="coach_widget_counted">#FF237332</color>
+    <!-- Green700 @ 0.55: the part of a hypertrophy bar past its minimum, as on the Coach tab. -->
+    <color name="coach_widget_counted_soft">#8C237332</color>
+    <!-- onSurface @ 0.18, laid over the track: where an even pace would have the bar by today. -->
+    <color name="coach_widget_pace">#2E1B1B1B</color>
     <!-- previewLayout only: the picker cannot read APP_COLOR_THEME, so the illustration uses the
          default OCEAN seed darkened to stay legible on white. -->
     <color name="coach_widget_accent_preview">#00A7C7</color>
+    <!-- previewLayout only: cardio zones 1-3 from the Coach tab's light zone ramp. -->
+    <color name="coach_widget_preview_zone1">#FF5D9CF0</color>
+    <color name="coach_widget_preview_zone2">#FF4483D4</color>
+    <color name="coach_widget_preview_zone3">#FF2B6AB9</color>
 </resources>

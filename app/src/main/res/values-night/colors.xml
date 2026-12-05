@@ -15,6 +15,14 @@
     <color name="coach_widget_track">#1AFFFFFF</color>
     <!-- Green200, the tab's "counted" green in dark mode. -->
     <color name="coach_widget_counted">#FF8DCA8D</color>
+    <!-- Green200 @ 0.55 -->
+    <color name="coach_widget_counted_soft">#8C8DCA8D</color>
+    <!-- onSurface @ 0.18 -->
+    <color name="coach_widget_pace">#2EFFFFFF</color>
     <!-- previewLayout only -->
     <color name="coach_widget_accent_preview">#7CEEFF</color>
+    <!-- previewLayout only: zones 1-3 from the dark zone ramp. -->
+    <color name="coach_widget_preview_zone1">#FF2370CD</color>
+    <color name="coach_widget_preview_zone2">#FF338CED</color>
+    <color name="coach_widget_preview_zone3">#FF6AABF1</color>
 </resources>

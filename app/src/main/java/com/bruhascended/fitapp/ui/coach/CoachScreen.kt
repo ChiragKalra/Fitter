@@ -61,10 +61,10 @@ import androidx.compose.ui.unit.sp
 import com.bruhascended.fitapp.R
 
 /**
- * The Coach tab: three weekly minimums and the workouts behind them.
+ * The Coach tab: two weekly minimums and the workouts behind them.
  *
  * Stateless; [CoachUiMapper] has already worded everything off the main thread. A plain scrolling
- * Column rather than a LazyColumn: the page is short and bounded (three bars, one week of workouts,
+ * Column rather than a LazyColumn: the page is short and bounded (two bars, one week of workouts,
  * at most 26 compact history rows), and composing it once keeps flings free of re-composition.
  *
  * The app never calls `enableEdgeToEdge`, so the screen pads for the status bar itself, and the
@@ -102,6 +102,13 @@ internal fun CoachScreen(state: CoachUiState, onEvent: (CoachEvent) -> Unit) {
             if (!state.isLoading) {
                 TargetsCard(state)
                 if (state.askForHeartRate) HeartRateCard(onAllow = { onEvent(CoachEvent.AllowHeartRate) })
+                state.widgetPrompt?.let { prompt ->
+                    WidgetPromptCard(
+                        prompt = prompt,
+                        onAction = { onEvent(CoachEvent.WidgetPromptAction(prompt)) },
+                        onDismiss = { onEvent(CoachEvent.DismissWidgetPrompt) },
+                    )
+                }
                 state.uncounted.forEach { Caption(it) }
 
                 SectionLabel(stringResource(R.string.coach_sessions))
@@ -437,6 +444,52 @@ private fun HeartRateCard(onAllow: () -> Unit) {
                     color = coachAccent(),
                     fontWeight = FontWeight.SemiBold,
                 )
+            }
+        }
+    }
+}
+
+/** Gets the home-screen widget placed, then keeps it current. "Not now" retires the card for good. */
+@Composable
+private fun WidgetPromptCard(prompt: WidgetPrompt, onAction: () -> Unit, onDismiss: () -> Unit) {
+    val (title, body, action) = when (prompt) {
+        WidgetPrompt.ADD -> Triple(
+            R.string.coach_widget_add_title, R.string.coach_widget_add_body, R.string.coach_widget_add_action,
+        )
+        WidgetPrompt.BACKGROUND -> Triple(
+            R.string.coach_widget_bg_title, R.string.coach_widget_bg_body, R.string.coach_widget_bg_action,
+        )
+    }
+    CoachCard {
+        Column(modifier = Modifier.padding(start = 16.dp, top = 14.dp, end = 8.dp, bottom = 4.dp)) {
+            Text(
+                text = stringResource(title),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colors.onSurface,
+                modifier = Modifier.padding(end = 8.dp),
+            )
+            Text(
+                text = stringResource(body),
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = MaterialTheme.colors.onSurface.copy(alpha = 0.65f),
+                modifier = Modifier.padding(top = 2.dp, end = 8.dp),
+            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) {
+                    Text(
+                        text = stringResource(R.string.coach_widget_prompt_dismiss),
+                        color = MaterialTheme.colors.onSurface.copy(alpha = 0.62f),
+                    )
+                }
+                TextButton(onClick = onAction) {
+                    Text(
+                        text = stringResource(action),
+                        color = coachAccent(),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         }
     }
